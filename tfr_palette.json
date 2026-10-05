@@ -1,0 +1,35 @@
+{
+ "note": "Demoria TFR palette: sequential warm ramp below replacement, categorical green at/above 2.1",
+ "bands": [
+  {
+   "label": "under 0.8",
+   "hex": "#5c1a2b",
+   "label_colour": "white"
+  },
+  {
+   "label": "0.8 - 1.1",
+   "hex": "#8e2b3f",
+   "label_colour": "white"
+  },
+  {
+   "label": "1.1 - 1.4",
+   "hex": "#b85442",
+   "label_colour": "white"
+  },
+  {
+   "label": "1.4 - 1.7",
+   "hex": "#d1833f",
+   "label_colour": "ink"
+  },
+  {
+   "label": "1.7 - 2.1",
+   "hex": "#e3b05c",
+   "label_colour": "ink"
+  },
+  {
+   "label": "2.1 and above",
+   "hex": "#2f7d5e",
+   "label_colour": "white"
+  }
+ ]
+}

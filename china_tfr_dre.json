@@ -1,0 +1,284 @@
+{
+ "year": 2023,
+ "kind": "Demoria Research Estimation",
+ "national_tfr": 1.04,
+ "national_cbr": 6.39,
+ "anchors_2020": {
+  "Northeast": 0.86,
+  "Central": 1.39,
+  "South": 1.49,
+  "Southwest": 1.4,
+  "Northwest": 1.3,
+  "North": 1.25,
+  "East": 1.25
+ },
+ "assumed_regions": [
+  "East",
+  "North"
+ ],
+ "regional_correction": {
+  "North": 1.394,
+  "Northeast": 1.4587,
+  "East": 1.3213,
+  "Central": 1.3489,
+  "South": 1.1215,
+  "Southwest": 1.1336,
+  "Northwest": 1.069
+ },
+ "national_rescale": 0.7981,
+ "sources": [
+  "NBS China Statistical Yearbook 2024 table 2-7 (provincial CBR, 2023)",
+  "Scientific Reports 2024, reverse-survival regional TFR (2020 census)",
+  "Demoria Research DHI national series (China TFR 2023)"
+ ],
+ "provinces": {
+  "Beijing": {
+   "tfr": 1.019,
+   "cbr": 5.63,
+   "region": "North",
+   "assumed_region": true,
+   "pop_10k": 2186,
+   "ngr": -0.5
+  },
+  "Tianjin": {
+   "tfr": 0.809,
+   "cbr": 4.47,
+   "region": "North",
+   "assumed_region": true,
+   "pop_10k": 1364,
+   "ngr": -2.57
+  },
+  "Hebei": {
+   "tfr": 1.003,
+   "cbr": 5.54,
+   "region": "North",
+   "assumed_region": true,
+   "pop_10k": 7393,
+   "ngr": -2.79
+  },
+  "Shanxi": {
+   "tfr": 1.11,
+   "cbr": 6.13,
+   "region": "North",
+   "assumed_region": true,
+   "pop_10k": 3466,
+   "ngr": -2.25
+  },
+  "Inner Mongolia": {
+   "tfr": 0.905,
+   "cbr": 5.0,
+   "region": "North",
+   "assumed_region": true,
+   "pop_10k": 2396,
+   "ngr": -3.42
+  },
+  "Liaoning": {
+   "tfr": 0.769,
+   "cbr": 4.06,
+   "region": "Northeast",
+   "assumed_region": false,
+   "pop_10k": 4182,
+   "ngr": -5.63
+  },
+  "Jilin": {
+   "tfr": 0.712,
+   "cbr": 3.76,
+   "region": "Northeast",
+   "assumed_region": false,
+   "pop_10k": 2339,
+   "ngr": -5.41
+  },
+  "Heilongjiang": {
+   "tfr": 0.553,
+   "cbr": 2.92,
+   "region": "Northeast",
+   "assumed_region": false,
+   "pop_10k": 3062,
+   "ngr": -6.92
+  },
+  "Shanghai": {
+   "tfr": 0.678,
+   "cbr": 3.95,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 2487,
+   "ngr": -2.42
+  },
+  "Jiangsu": {
+   "tfr": 0.826,
+   "cbr": 4.81,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 8526,
+   "ngr": -2.74
+  },
+  "Zhejiang": {
+   "tfr": 0.995,
+   "cbr": 5.8,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 6627,
+   "ngr": -0.86
+  },
+  "Anhui": {
+   "tfr": 1.107,
+   "cbr": 6.45,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 6121,
+   "ngr": -2.11
+  },
+  "Fujian": {
+   "tfr": 1.169,
+   "cbr": 6.81,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 4183,
+   "ngr": -0.14
+  },
+  "Jiangxi": {
+   "tfr": 1.119,
+   "cbr": 6.52,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 4515,
+   "ngr": -0.84
+  },
+  "Shandong": {
+   "tfr": 1.032,
+   "cbr": 6.01,
+   "region": "East",
+   "assumed_region": true,
+   "pop_10k": 10123,
+   "ngr": -2.18
+  },
+  "Henan": {
+   "tfr": 1.237,
+   "cbr": 7.06,
+   "region": "Central",
+   "assumed_region": false,
+   "pop_10k": 9815,
+   "ngr": -0.94
+  },
+  "Hubei": {
+   "tfr": 0.96,
+   "cbr": 5.48,
+   "region": "Central",
+   "assumed_region": false,
+   "pop_10k": 5838,
+   "ngr": -3.15
+  },
+  "Hunan": {
+   "tfr": 1.051,
+   "cbr": 6.0,
+   "region": "Central",
+   "assumed_region": false,
+   "pop_10k": 6568,
+   "ngr": -3.08
+  },
+  "Guangdong": {
+   "tfr": 1.183,
+   "cbr": 8.12,
+   "region": "South",
+   "assumed_region": false,
+   "pop_10k": 12706,
+   "ngr": 2.76
+  },
+  "Guangxi": {
+   "tfr": 1.171,
+   "cbr": 8.04,
+   "region": "South",
+   "assumed_region": false,
+   "pop_10k": 5027,
+   "ngr": 0.42
+  },
+  "Hainan": {
+   "tfr": 1.352,
+   "cbr": 9.28,
+   "region": "South",
+   "assumed_region": false,
+   "pop_10k": 1043,
+   "ngr": 2.81
+  },
+  "Chongqing": {
+   "tfr": 0.822,
+   "cbr": 5.58,
+   "region": "Southwest",
+   "assumed_region": false,
+   "pop_10k": 3191,
+   "ngr": -3.32
+  },
+  "Sichuan": {
+   "tfr": 0.931,
+   "cbr": 6.32,
+   "region": "Southwest",
+   "assumed_region": false,
+   "pop_10k": 8368,
+   "ngr": -3.12
+  },
+  "Guizhou": {
+   "tfr": 1.568,
+   "cbr": 10.65,
+   "region": "Southwest",
+   "assumed_region": false,
+   "pop_10k": 3865,
+   "ngr": 2.88
+  },
+  "Yunnan": {
+   "tfr": 1.21,
+   "cbr": 8.22,
+   "region": "Southwest",
+   "assumed_region": false,
+   "pop_10k": 4673,
+   "ngr": -0.39
+  },
+  "Tibet": {
+   "tfr": 2.02,
+   "cbr": 13.72,
+   "region": "Southwest",
+   "assumed_region": false,
+   "pop_10k": 365,
+   "ngr": 7.96
+  },
+  "Shaanxi": {
+   "tfr": 0.948,
+   "cbr": 6.83,
+   "region": "Northwest",
+   "assumed_region": false,
+   "pop_10k": 3952,
+   "ngr": -1.31
+  },
+  "Gansu": {
+   "tfr": 1.071,
+   "cbr": 7.71,
+   "region": "Northwest",
+   "assumed_region": false,
+   "pop_10k": 2465,
+   "ngr": -1.33
+  },
+  "Qinghai": {
+   "tfr": 1.285,
+   "cbr": 9.25,
+   "region": "Northwest",
+   "assumed_region": false,
+   "pop_10k": 594,
+   "ngr": 1.68
+  },
+  "Ningxia": {
+   "tfr": 1.391,
+   "cbr": 10.02,
+   "region": "Northwest",
+   "assumed_region": false,
+   "pop_10k": 729,
+   "ngr": 3.43
+  },
+  "Xinjiang": {
+   "tfr": 0.986,
+   "cbr": 7.1,
+   "region": "Northwest",
+   "assumed_region": false,
+   "pop_10k": 2598,
+   "ngr": 0.93
+  }
+ }
+}
