@@ -19,8 +19,8 @@ def ring_area(pts):
         a += x1*y2 - x2*y1
     return abs(a)/2.0
 
-def centroid(rings, pick, clip=None):
-    """Projected centroid of the largest ring -- where a label belongs."""
+def largest_ring(rings, pick, clip=None):
+    """The projected points of the biggest ring -- the one worth labelling."""
     best, barea = None, -1.0
     for r in rings:
         if len(r) < 3: continue
@@ -34,6 +34,12 @@ def centroid(rings, pick, clip=None):
             if not (-8 <= cx <= w+8 and -8 <= cy <= h+8): continue
         a = ring_area(pts)
         if a > barea: barea, best = a, pts
+    return best
+
+
+def centroid(rings, pick, clip=None):
+    """Projected centroid of the largest ring -- where a label belongs."""
+    best = largest_ring(rings, pick, clip)
     if best is None: return None
     # area-weighted centroid of that ring
     cx = cy = a2 = 0.0
@@ -45,6 +51,15 @@ def centroid(rings, pick, clip=None):
         return (sum(p[0] for p in best)/len(best), sum(p[1] for p in best)/len(best))
     return (cx/(3*a2), cy/(3*a2))
 
+def box(rings, pick, clip=None):
+    """Width and height of the labelled ring, in projected units. A label is
+    only drawn in place if it fits inside the shape it names."""
+    best = largest_ring(rings, pick, clip)
+    if best is None: return (0.0, 0.0)
+    xs = [p[0] for p in best]; ys = [p[1] for p in best]
+    return (max(xs)-min(xs), max(ys)-min(ys))
+
+
 # ------------------------------------------------------------------ US geo
 def us_shapes(W=975.0, H=610.0):
     pick, *_ = albers_usa(W, H)
@@ -53,7 +68,8 @@ def us_shapes(W=975.0, H=610.0):
     for fid, props, rings in decode(topo, 'states'):
         d = path(rings, pick, clip=(W, H))
         if not d: continue
-        out[fid] = {'d': d, 'c': centroid(rings, pick, clip=(W, H))}
+        out[fid] = {'d': d, 'c': centroid(rings, pick, clip=(W, H)),
+                    'box': box(rings, pick, clip=(W, H))}
     return out
 
 # --------------------------------------------------------------- China geo
@@ -73,7 +89,8 @@ def cn_shapes(W=900.0, H=740.0):
         if not key: continue
         d = path(rings, pick, clip=(W, H))
         if not d: continue
-        out[key] = {'d': d, 'c': centroid(rings, pick, clip=(W, H))}
+        out[key] = {'d': d, 'c': centroid(rings, pick, clip=(W, H)),
+                    'box': box(rings, pick, clip=(W, H))}
     return out
 
 # ------------------------------------------------------- tile grid: the US

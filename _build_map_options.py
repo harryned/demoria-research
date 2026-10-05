@@ -389,6 +389,10 @@ def build_us():
       f'District of Columbia, {YEAR}, national average {NAT:.2f} &mdash; drawn five different ways. '
       f'Same colour scale throughout, the one now shared with the China map. Each option says '
       f'underneath what it is good at and what it costs.</p>'
+      f'<div class="ow" style="max-width:68ch;margin-top:12px"><b>Decided:</b> 01 and 05 '
+      f'were combined &mdash; labels printed in place, plus the linked sidebar &mdash; and '
+      f'that is what is now on the <a href="/maps/us-states/">live page</a>. The colour '
+      f'scale was also rebuilt finer; these previews use the new one.</div>'
       f'<div class="nav"><a href="/preview-map-cn/">China options &rarr;</a>'
       f'<a href="/maps/us-states/">Current live page</a></div>'
       + ''.join(opts) +
@@ -474,6 +478,10 @@ def build_cn():
       f'{DRE["national_tfr"]:.2f} &mdash; drawn five different ways. Same colour scale as the US '
       f'map, so the two are directly comparable. Each option says underneath what it is good at '
       f'and what it costs.</p>'
+      f'<div class="ow" style="max-width:68ch;margin-top:12px"><b>Decided:</b> 01 and 05 '
+      f'were combined &mdash; labels printed in place, plus the linked sidebar &mdash; and '
+      f'that is what is now on the <a href="/maps/china-provinces/">live page</a>. The colour '
+      f'scale was also rebuilt finer; these previews use the new one.</div>'
       f'<div class="nav"><a href="/preview-map-us/">US options &rarr;</a>'
       f'<a href="/maps/china-provinces/">Current live page</a></div>'
       + ''.join(opts) +

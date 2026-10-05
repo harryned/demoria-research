@@ -11,6 +11,8 @@ import json, os, sys, datetime
 sys.path.insert(0, '.')
 from _geo_albers import decode_geojson, albers_china, path
 import _tfr_palette as PAL
+import _map_viz as MV
+import _map_combined as MC
 
 SC = os.environ.get('SCRATCH', '.')
 D = json.load(open('china_provinces.json'))
@@ -85,6 +87,56 @@ def svg(bands, field, label):
 def legend(bands):
     return ''.join(f'<span class="lg"><i style="background:{c}"></i>{l}</span>' for _,_,c,l in bands)
 
+# --- the fertility map is the combined panel: labels in place, linked sidebar
+SHAPES = MV.cn_shapes(W, H)
+assert len(SHAPES) == 31, f'expected 31 province shapes, got {len(SHAPES)}'
+for i, r in enumerate(byt, 1):
+    r['_key'] = r['name']; r['_rank'] = i; r['ab'] = MV.CN_ABBR[r['name']]
+assert all(r['_key'] in SHAPES for r in D['provinces']), 'a province has no geometry'
+
+def card(r):
+    dag = ('<div class="spl" style="margin-top:10px">&dagger; this province sits in a region '
+           'whose fertility anchor is assumed rather than published &mdash; see the note '
+           'below the table.</div>') if r['assumed'] else ''
+    return (f'<div class="ch">{r["name"]}{"<sup>&dagger;</sup>" if r["assumed"] else ""}</div>'
+            f'<div class="cs">{r["region"]} &middot; rank {r["_rank"]} of 31</div>'
+            f'<div class="cv" style="color:{PAL.text(r["tfr"])}">{r["tfr"]:.2f}</div>'
+            f'<div class="cb">est. births per woman &middot; {PAL.label(r["tfr"])}</div>'
+            f'<dl><dt>Against the national {DRE["national_tfr"]:.2f}</dt>'
+            f'<dd>{r["tfr"]-DRE["national_tfr"]:+.2f}</dd>'
+            f'<dt>Births per 1,000 people</dt><dd>{r["cbr"]:.2f}</dd>'
+            f'<dt>Deaths per 1,000 people</dt><dd>{r["cdr"]:.2f}</dd>'
+            f'<dt>Natural growth</dt><dd>{r["ngr"]:+.2f}</dd>'
+            f'<dt>Population</dt><dd>{r["pop_10k"]/100:.1f}m</dd>'
+            f'<dt>Urban</dt><dd>{r["urban_pct"]:.1f}%</dd>'
+            f'<dt>Short of replacement by</dt><dd>{2.1-r["tfr"]:.2f}</dd></dl>{dag}')
+
+CN_DEFAULT = (f'<div class="ch">China</div>'
+              f'<div class="cs">all 31 provincial-level divisions &middot; {D["year"]}</div>'
+              f'<div class="cv" style="color:{PAL.text(DRE["national_tfr"])}">'
+              f'{DRE["national_tfr"]:.2f}</div>'
+              f'<div class="cb">est. births per woman, nationally</div>'
+              f'<dl><dt>Highest</dt><dd>{t_hi["name"]} {t_hi["tfr"]:.2f}</dd>'
+              f'<dt>Lowest</dt><dd>{t_lo["name"]} {t_lo["tfr"]:.2f}</dd>'
+              f'<dt>At or above replacement</dt><dd>{n_rep}</dd>'
+              f'<dt>Below 0.80</dt><dd>{n_sub08}</dd></dl>'
+              f'<div class="spl" style="margin-top:11px">Point at a province, or at the list '
+              f'below, for its detail.</div>')
+
+PANEL = MC.panel(
+  byt, SHAPES, pid='cnmap',
+  code=lambda r: r['ab'], name=lambda r: r['name'], value=lambda r: r['tfr'],
+  card_html=card,
+  meta_line=lambda r: f'{r["region"]} &middot; rank {r["_rank"]}'
+                      + (' &middot; &dagger;' if r['assumed'] else ''),
+  viewbox='0 0 1112 740',
+  stack_codes={'JS','FJ'}, stack_x=898.0,
+  default_card=CN_DEFAULT,
+  note=('Estimated births per woman &mdash; a Demoria Research Estimation, not an NBS '
+        'figure. The same scale is used on the <a href="/maps/us-states/">United States '
+        'map</a>, so the two can be read against each other. Green marks 2.1 and above '
+        '&mdash; replacement &mdash; and nothing on this map is green.'))
+
 byb = sorted(D['provinces'], key=lambda r:-r['cbr'])
 shrink = [r for r in D['provinces'] if r['ngr'] < 0]
 rows = ''.join(
@@ -99,6 +151,9 @@ rows = ''.join(
  for i,r in enumerate(byt,1))
 
 hi, lo = byb[0], byb[-1]
+MC_CSS = MC.CSS
+MC_JS  = MC.JS
+
 HTML = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Twenty-three of China's thirty-one provinces are shrinking | Demoria Research</title>
@@ -122,7 +177,7 @@ body{{background:var(--page);color:var(--body);font-family:'Manrope',system-ui,s
 .tb-back{{display:inline-flex;align-items:center;gap:7px;color:#0c1a33;text-decoration:none;font-weight:700;font-size:.82rem}}
 .tb-back svg{{width:16px;height:16px}}
 .tb-title{{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(12,26,51,.55)}}
-.wrap{{max-width:1120px;margin:0 auto;padding:38px 22px 70px}}
+.wrap{{max-width:1340px;margin:0 auto;padding:38px 22px 70px}}
 .ey{{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}}
 h1{{font-family:'Newsreader',serif;font-size:clamp(2rem,5vw,3rem);font-weight:600;color:var(--ink);
  margin:11px 0 10px;letter-spacing:-.018em;line-height:1.12}}
@@ -162,6 +217,7 @@ thead td{{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing
 #tip b{{font-family:'Newsreader',serif;font-size:1rem;display:block;margin-bottom:5px}}
 #tip .t{{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;color:#e8b84b}}
 #tip .a{{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:rgba(244,236,211,.68);margin-top:7px;line-height:1.6}}
+{MC_CSS}
 h2{{font-family:'Newsreader',serif;font-size:1.5rem;font-weight:600;color:var(--ink);margin:34px 0 4px}}
 .h2s{{color:var(--muted);font-size:.9rem;margin-bottom:14px;max-width:64ch}}
 table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}}
@@ -247,13 +303,7 @@ Estimation</b> of fertility &mdash; derived, not measured, and marked as such th
   age structure against the 2020 reverse-survival study, and rescales so the population-weighted
   national figure matches China&rsquo;s own {DRE['national_tfr']:.2f}. Method and checks are set out
   below.</div>
- <svg class="map" viewBox="0 0 900 740" xmlns="http://www.w3.org/2000/svg" role="group"
-  aria-label="Choropleth of estimated total fertility rate by Chinese province, {D['year']}. Demoria Research Estimate.">{svg(TBANDS,'tfr','estimated births per woman')}</svg>
- <div class="lgrow">{legend(TBANDS)}</div>
- <div class="scalenote">Births per woman. The same scale is used on the
-  <a href="/maps/us-states/">United States map</a>, so the two can be read against each other.
-  Green marks 2.1 and above &mdash; replacement &mdash; and nothing on this map is green.
-  {t_hi['name']}, the highest province in the country, is still {2.1-t_hi['tfr']:.2f} short of it.</div>
+ {PANEL}
 </div>
 
 <h2>Every province</h2>
@@ -337,7 +387,7 @@ Built {datetime.date.today().isoformat()}. See the <a href="/licence/">data lice
   p.addEventListener('blur',function(){{tip.style.opacity=0}});
  }});
 }})();
-</script></body></html>'''
+</script>{MC_JS}</body></html>'''
 
 os.makedirs('public/maps/china-provinces', exist_ok=True)
 open('public/maps/china-provinces/index.html','w',encoding='utf-8').write(HTML)
