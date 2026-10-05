@@ -66,6 +66,19 @@ def label(t):
         if lo <= t < hi: return l
     return 'no data'
 
+def legend_compact(cls='lg'):
+    """A one-line legend: the swatch plus the band's lower edge, which is all a
+    reader needs once the bands are evenly spaced. Nine full "1.30 - 1.50"
+    labels wrap onto a second row and cost the panel ~20px of height."""
+    out = []
+    for i, (lo, hi, c, _l, _o, _tx) in enumerate(BANDS):
+        if i == 0:               txt = f'&lt;{hi:.2f}'
+        elif hi >= 99.0:         txt = f'{lo:.2f}+'
+        else:                    txt = f'{lo:.2f}'
+        out.append(f'<span class="{cls}"><i style="background:{c}"></i>{txt}</span>')
+    return ''.join(out)
+
+
 def legend(cls='lg'):
     return ''.join(f'<span class="{cls}"><i style="background:{c}"></i>{l}</span>'
                    for _lo, _hi, c, l, _o, _tx in BANDS)

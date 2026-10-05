@@ -55,29 +55,32 @@ def card(a):
             f'<div class="spl">births by age of mother &middot; 15&ndash;19 to 40&ndash;44 '
             f'&middot; peak {pk.replace("-","&ndash;")}</div>')
 
+_top = ''.join(f'<dt>{r["name"]}</dt><dd style="color:{band_text(r["tfr"])}">'
+               f'{r["tfr"]:.2f}</dd>' for r in states[:3])
+_bot = ''.join(f'<dt>{r["name"]}</dt><dd style="color:{band_text(r["tfr"])}">'
+               f'{r["tfr"]:.2f}</dd>' for r in states[-3:])
 DEFAULT = (f'<div class="ch">United States</div>'
            f'<div class="cs">all 50 states and DC &middot; {YEAR}</div>'
            f'<div class="cv" style="color:{band_text(NAT)}">{NAT:.2f}</div>'
            f'<div class="cb">births per woman, nationally</div>'
-           f'<dl><dt>Highest</dt><dd>{states[0]["usps"]} {states[0]["tfr"]:.2f}</dd>'
-           f'<dt>Lowest</dt><dd>{states[-1]["usps"]} {states[-1]["tfr"]:.2f}</dd>'
-           f'<dt>At or above replacement</dt><dd>0</dd></dl>'
-           f'<div class="spl" style="margin-top:11px">Point at a state, or at the list '
-           f'below, for its detail.</div>')
+           f'<div class="cblock hi"><div class="cs" style="margin-top:14px">Highest three'
+           f'</div><dl>{_top}</dl></div>'
+           f'<div class="cblock lo"><div class="cs" style="margin-top:13px">Lowest three'
+           f'</div><dl>{_bot}</dl></div>'
+           f'<div class="foot-hint">Not one of the 51 reaches the 2.10 a population needs '
+           f'to replace itself.<br>Point at any state for its detail.</div>')
 
 PANEL = MC.panel(
   states, SHAPES, pid='usmap',
   code=lambda a: a['usps'], name=lambda a: a['name'], value=lambda a: a['tfr'],
   card_html=card,
-  meta_line=lambda a: f'{a["usps"]} &middot; rank {a["_rank"]}',
-  viewbox='-6 -22 1186 640',
+  viewbox='3 -24 1175 627',
+  stack_h=600.0,
   stack_codes={'VT','NH','MA','RI','CT','NJ','DE','MD','DC','WV'},
   stack_x=970.0,
   default_card=DEFAULT,
-  note=('Births per woman. The same scale is used on the '
-        '<a href="/maps/china-provinces/">China map</a>, so the two can be read against '
-        'each other. Green marks 2.1 and above &mdash; replacement &mdash; and nothing '
-        'on this map is green.'))
+  note=('Same scale as the <a href="/maps/china-provinces/">China map</a>; nothing here '
+        'reaches 2.10.'))
 terr   = sorted((v for v in AREAS.values() if v['territory']), key=lambda r:-r['tfr'])
 
 rows = ''.join(
@@ -121,17 +124,17 @@ body{{background:var(--page);color:var(--body);font-family:'Manrope',system-ui,s
 .tb-back svg{{width:16px;height:16px}}
 .tb-title{{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.14em;
  text-transform:uppercase;color:rgba(12,26,51,.55)}}
-.wrap{{max-width:1340px;margin:0 auto;padding:38px 22px 70px}}
+.wrap{{max-width:1340px;margin:0 auto;padding:22px 22px 70px}}
 .ey{{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}}
-h1{{font-family:'Newsreader',serif;font-size:clamp(2rem,5vw,3rem);font-weight:600;color:var(--ink);
- margin:11px 0 10px;letter-spacing:-.018em;line-height:1.12}}
-.lede{{max-width:66ch;font-size:1.04rem}}
-.stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 8px}}
+h1{{font-family:'Newsreader',serif;font-size:clamp(1.9rem,4.2vw,2.6rem);font-weight:600;
+ color:var(--ink);margin:7px 0 7px;letter-spacing:-.018em;line-height:1.1}}
+.lede{{max-width:92ch;font-size:1rem}}
+.stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 8px}}
 .s{{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px 17px}}
 .s .k{{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}}
 .s .v{{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.6rem;color:var(--ink);margin-top:5px;font-variant-numeric:tabular-nums}}
 .s .n{{font-size:.76rem;color:var(--muted);margin-top:3px}}
-.mapcard{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px 14px;margin-top:22px;position:relative}}
+.mapcard{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;margin-top:14px;position:relative}}
 svg.map{{width:100%;height:auto;display:block}}
 
 .lgrow{{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:13px;border-top:1px solid var(--line);
@@ -178,10 +181,11 @@ body.embed{{background:transparent}}
 <div class="wrap">
 <div class="ey">Demoria Research &middot; subnational &middot; {YEAR}</div>
 <h1>No American state reaches replacement</h1>
-<p class="lede">Every one of the fifty states, the District of Columbia and the territories, on the
-measure that matters: how many children a woman would have at today&rsquo;s rates. The spread is
-wide &mdash; {lo['name']} to {hi['name']} is a gap of {hi['tfr']-lo['tfr']:.2f} children &mdash; but
-the top of the range is still short of the 2.1 a population needs to replace itself.</p>
+<p class="lede">Every state and the District of Columbia on the measure that matters: how many
+children a woman would have at today&rsquo;s rates. {lo['name']} to {hi['name']} is a gap of
+{hi['tfr']-lo['tfr']:.2f} children &mdash; and the top of that range is still short of replacement.</p>
+
+<div class="mapcard">{PANEL}</div>
 
 <div class="stats">
  <div class="s"><div class="k">National</div><div class="v">{NAT:.2f}</div><div class="n">births per woman, {YEAR}</div></div>
@@ -189,8 +193,6 @@ the top of the range is still short of the 2.1 a population needs to replace its
  <div class="s"><div class="k">Lowest state</div><div class="v">{lo['tfr']:.2f}</div><div class="n">{lo['name']}</div></div>
  <div class="s"><div class="k">At replacement</div><div class="v">0</div><div class="n">of 51 jurisdictions</div></div>
 </div>
-
-<div class="mapcard">{PANEL}</div>
 
 <h2>Territories</h2>
 <div class="h2s">Outside the projection, and easy to miss. Puerto Rico&rsquo;s rate is lower than any

@@ -111,31 +111,33 @@ def card(r):
             f'<dt>Urban</dt><dd>{r["urban_pct"]:.1f}%</dd>'
             f'<dt>Short of replacement by</dt><dd>{2.1-r["tfr"]:.2f}</dd></dl>{dag}')
 
+_ctop = ''.join(f'<dt>{r["name"]}</dt><dd style="color:{PAL.text(r["tfr"])}">'
+                f'{r["tfr"]:.2f}</dd>' for r in byt[:3])
+_cbot = ''.join(f'<dt>{r["name"]}</dt><dd style="color:{PAL.text(r["tfr"])}">'
+                f'{r["tfr"]:.2f}</dd>' for r in byt[-3:])
 CN_DEFAULT = (f'<div class="ch">China</div>'
-              f'<div class="cs">all 31 provincial-level divisions &middot; {D["year"]}</div>'
+              f'<div class="cs">all 31 divisions &middot; {D["year"]} &middot; estimate</div>'
               f'<div class="cv" style="color:{PAL.text(DRE["national_tfr"])}">'
               f'{DRE["national_tfr"]:.2f}</div>'
               f'<div class="cb">est. births per woman, nationally</div>'
-              f'<dl><dt>Highest</dt><dd>{t_hi["name"]} {t_hi["tfr"]:.2f}</dd>'
-              f'<dt>Lowest</dt><dd>{t_lo["name"]} {t_lo["tfr"]:.2f}</dd>'
-              f'<dt>At or above replacement</dt><dd>{n_rep}</dd>'
-              f'<dt>Below 0.80</dt><dd>{n_sub08}</dd></dl>'
-              f'<div class="spl" style="margin-top:11px">Point at a province, or at the list '
-              f'below, for its detail.</div>')
+              f'<div class="cblock hi"><div class="cs" style="margin-top:14px">Highest three'
+              f'</div><dl>{_ctop}</dl></div>'
+              f'<div class="cblock lo"><div class="cs" style="margin-top:13px">Lowest three'
+              f'</div><dl>{_cbot}</dl></div>'
+              f'<div class="foot-hint">Not one of the 31 reaches replacement; '
+              f'{n_sub08} are below 0.80.<br>Point at any province for its detail.</div>')
 
 PANEL = MC.panel(
   byt, SHAPES, pid='cnmap',
   code=lambda r: r['ab'], name=lambda r: r['name'], value=lambda r: r['tfr'],
   card_html=card,
-  meta_line=lambda r: f'{r["region"]} &middot; rank {r["_rank"]}'
-                      + (' &middot; &dagger;' if r['assumed'] else ''),
-  viewbox='0 0 1112 740',
+  viewbox='5 4 1101 738',
+  stack_h=700.0,
+  badge='Demoria Research Estimate',
   stack_codes={'JS','FJ'}, stack_x=898.0,
   default_card=CN_DEFAULT,
-  note=('Estimated births per woman &mdash; a Demoria Research Estimation, not an NBS '
-        'figure. The same scale is used on the <a href="/maps/us-states/">United States '
-        'map</a>, so the two can be read against each other. Green marks 2.1 and above '
-        '&mdash; replacement &mdash; and nothing on this map is green.'))
+  note=('An estimate. Same scale as the <a href="/maps/us-states/">US map</a>; nothing here '
+        'reaches 2.10.'))
 
 byb = sorted(D['provinces'], key=lambda r:-r['cbr'])
 shrink = [r for r in D['provinces'] if r['ngr'] < 0]
@@ -177,20 +179,20 @@ body{{background:var(--page);color:var(--body);font-family:'Manrope',system-ui,s
 .tb-back{{display:inline-flex;align-items:center;gap:7px;color:#0c1a33;text-decoration:none;font-weight:700;font-size:.82rem}}
 .tb-back svg{{width:16px;height:16px}}
 .tb-title{{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(12,26,51,.55)}}
-.wrap{{max-width:1340px;margin:0 auto;padding:38px 22px 70px}}
+.wrap{{max-width:1340px;margin:0 auto;padding:16px 22px 70px}}
 .ey{{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}}
-h1{{font-family:'Newsreader',serif;font-size:clamp(2rem,5vw,3rem);font-weight:600;color:var(--ink);
- margin:11px 0 10px;letter-spacing:-.018em;line-height:1.12}}
-.lede{{max-width:66ch;font-size:1.04rem}}
-.warn{{margin:20px 0 0;padding:14px 16px;border-left:3px solid #b3283c;background:rgba(179,40,60,.07);
- border-radius:0 9px 9px 0;font-size:.89rem;max-width:72ch}}
-.stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 8px}}
+h1{{font-family:'Newsreader',serif;font-size:clamp(1.9rem,4.2vw,2.6rem);font-weight:600;
+ color:var(--ink);margin:7px 0 7px;letter-spacing:-.018em;line-height:1.1}}
+.lede{{max-width:94ch;font-size:1rem}}
+.warn{{margin:12px 0 0;padding:10px 14px;border-left:3px solid #b3283c;background:rgba(179,40,60,.07);
+ border-radius:0 9px 9px 0;font-size:.85rem;max-width:104ch}}
+.stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 8px}}
 @media(max-width:1040px){{.stats{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
 .s{{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px 17px}}
 .s .k{{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}}
 .s .v{{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.6rem;color:var(--ink);margin-top:5px;font-variant-numeric:tabular-nums}}
 .s .n{{font-size:.76rem;color:var(--muted);margin-top:3px}}
-.mapcard{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px 14px;margin-top:20px}}
+.mapcard{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;margin-top:11px}}
 .mc-h{{font-family:'Newsreader',serif;font-size:1.22rem;font-weight:600;color:var(--ink);margin-bottom:3px}}
 .mc-s{{font-size:.86rem;color:var(--muted);margin-bottom:12px;max-width:62ch}}
 svg.map{{width:100%;height:auto;display:block}}
@@ -250,20 +252,18 @@ body.embed{{background:transparent}}
 </div>
 <div class="wrap">
 <div class="ey">Demoria Research &middot; subnational &middot; {D['year']}</div>
-<h1>Twenty-three of China&rsquo;s thirty-one provinces are shrinking</h1>
-<p class="lede">China&rsquo;s own statistical yearbook, province by province. The spread in birth
-rates is nearly fivefold &mdash; {hi['name']} at {hi['cbr']:.2f} per thousand against
-{lo['name']}&rsquo;s {lo['cbr']:.2f} &mdash; and in {len(shrink)} of the 31 provincial-level
-divisions, deaths now outnumber births. Because Beijing publishes no annual provincial fertility
-rate, we have estimated one; on that estimate the range runs {t_lo['tfr']:.2f} in {t_lo['name']} to
-{t_hi['tfr']:.2f} in {t_hi['name']}, and <b>not one province reaches replacement</b>.</p>
+<h1>Not one Chinese province reaches replacement</h1>
+<p class="lede">Beijing publishes no annual provincial fertility rate, so we have estimated one.
+On that estimate the range runs {t_lo['tfr']:.2f} in {t_lo['name']} to {t_hi['tfr']:.2f} in
+{t_hi['name']} &mdash; <b>not one province reaches replacement</b> &mdash; and on the figures NBS
+does publish, deaths outnumber births in {len(shrink)} of the 31 divisions.</p>
 
-<div class="warn"><b>Read this as a birth rate, not a fertility rate.</b> The National Bureau of
-Statistics publishes crude birth rates by province, not total fertility rates. A crude birth rate is
-confounded by age structure, and in China that confounding is severe: the northeast&rsquo;s very low
-rate reflects decades of young-adult out-migration as much as low fertility. The first two maps
-below are the published birth and growth rates. The third is a <b>Demoria Research
-Estimation</b> of fertility &mdash; derived, not measured, and marked as such throughout.</div>
+<div class="warn"><b>An estimate, not a measurement.</b> NBS publishes crude birth rates by
+province, never fertility rates; this map converts them and corrects for regional age structure. Never
+cite it as an NBS figure &mdash; the published rates it is built from are mapped below, and the method
+is at the foot of the page.</div>
+
+<div class="mapcard dre">{PANEL}</div>
 
 <div class="stats">
  <div class="s"><div class="k">National birth rate</div><div class="v">{NAT['cbr']:.2f}</div><div class="n">per 1,000, {D['year']}</div></div>
@@ -293,17 +293,6 @@ Estimation</b> of fertility &mdash; derived, not measured, and marked as such th
  <svg class="map" viewBox="0 0 900 740" xmlns="http://www.w3.org/2000/svg" role="group"
   aria-label="Choropleth of natural growth rate by Chinese province, {D['year']}">{svg(GBANDS,'ngr','natural growth per 1,000')}</svg>
  <div class="lgrow">{legend(GBANDS)}</div>
-</div>
-
-<div class="mapcard dre">
- <div class="mc-h">Births per woman &mdash; estimated<span class="badge">Demoria Research Estimate</span></div>
- <div class="mc-s">Not an official figure. China publishes provincial fertility only at census
-  years, and those census counts are understated by documented birth underreporting. This map
-  converts each province&rsquo;s published birth rate into a fertility rate, corrects it for regional
-  age structure against the 2020 reverse-survival study, and rescales so the population-weighted
-  national figure matches China&rsquo;s own {DRE['national_tfr']:.2f}. Method and checks are set out
-  below.</div>
- {PANEL}
 </div>
 
 <h2>Every province</h2>
