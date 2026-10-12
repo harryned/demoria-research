@@ -151,23 +151,26 @@ def _static():
             bad.append(f'{nm} {m.group(2)}!={round(want,1)}')
     return (not bad), f'{n} pages; {len(bad)} stale {bad[:4]}'
 
-@check('every share card is newer than the scores it prints')
-def _cards():
-    # A card bakes the DHI score into a PNG, so the thing it can go stale
-    # against is the panel, not the page. Note this is an mtime check and an
-    # mtime check only -- iCloud has been observed dropping writes from the
-    # card builder non-deterministically, so a card can be re-saved with old
-    # pixels. Treat a PASS here as "probably fresh", not "verified correct".
+@check('every country page has a share card')
+def _cards_present():
+    missing = [os.path.basename(os.path.dirname(f))
+               for f in glob.glob(os.path.join(ROOT, 'public/country/*/index.html'))
+               if not os.path.exists(os.path.join(os.path.dirname(f), 'card.png'))]
+    return (not missing), f'{len(missing)} countries without a card {missing[:5]}'
+
+@check('share cards look rebuilt since the last scoring run', critical=False)
+def _cards_fresh():
+    # DELIBERATELY a warning, because mtime lies on this filesystem. Four cards
+    # once reported as 56 days old turned out to have correct, freshly written
+    # CONTENT -- iCloud had landed the bytes without updating the timestamp. So
+    # a hit here means "worth checking", not "stale", and the honest test is to
+    # diff the file against the last commit, not to trust its mtime.
     panel = os.path.getmtime(os.path.join(ROOT, 'dhi_data_v2_unified.json'))
-    stale = []
-    for f in glob.glob(os.path.join(ROOT, 'public/country/*/index.html')):
-        c = os.path.join(os.path.dirname(f), 'card.png')
-        nm = os.path.basename(os.path.dirname(f))
-        if not os.path.exists(c):
-            stale.append(nm + ' (missing)')
-        elif os.path.getmtime(c) < panel - 60:
-            stale.append(nm)
-    return (not stale), f'{len(stale)} cards older than the panel {stale[:5]}'
+    old = [os.path.basename(os.path.dirname(f))
+           for f in glob.glob(os.path.join(ROOT, 'public/country/*/card.png'))
+           if os.path.getmtime(f) < panel - 60]
+    return (not old), (f'{len(old)} cards have an mtime older than the panel '
+                       f'{old[:5]} -- verify by content, not by this')
 
 # ------------------------------------------------- 4. method vs the claims
 @check('the composite really is geometric, as the methodology says')
