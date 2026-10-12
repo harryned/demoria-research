@@ -15,7 +15,7 @@
      aria-label="Demoria Research">
 
   <!-- Population pyramid bars + arch -->
-  <g stroke="currentColor" stroke-width="2.6" fill="none">
+  <g stroke="currentColor" stroke-width="3.6" fill="none">
     <rect x="200" y="100" width="50"  height="38"/>
     <rect x="178" y="138" width="72"  height="38"/>
     <rect x="156" y="176" width="94"  height="38"/>
@@ -36,12 +36,12 @@
   </g>
 
   <!-- Diamond age-pyramid inside the doorway -->
-  <g stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="miter">
+  <g stroke="currentColor" stroke-width="3.6" fill="none" stroke-linejoin="miter">
     <path d="M 270 160 L 330 160 L 300 250 Z"/>
     <path d="M 270 350 L 330 350 L 300 250 Z"/>
   </g>
 
   <!-- Median reference line (dashed) -->
   <line x1="252" y1="250" x2="348" y2="250"
-        stroke="currentColor" stroke-width="1.6" opacity="0.5" stroke-dasharray="3 3"/>
+        stroke="currentColor" stroke-width="2.2" opacity="0.5" stroke-dasharray="3 3"/>
 </svg>

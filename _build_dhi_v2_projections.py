@@ -1,9 +1,11 @@
 """DHI v2.0 Stage C — projections. Computes the engine ANNUALLY 2026-2100,
 then presents the waypoints 2035/2050/2075/2100 as 9-year centred means so
 cohort-wave noise in the 5-yr-change indicators doesn't zigzag the headline."""
+import dhi_scoring as DS
 import json, math, csv
 from dhi_scoring import (clip, score_Years_Sub_21,
-    score_OADR, score_WRR, score_LFPR, score_Immigrant_Stock)
+    score_OADR, score_WRR, score_LFPR, score_Immigrant_Stock,
+    score_Immigrant_Stock_gated)
 
 fc=json.load(open('_wpp_forecast_cache.json'))
 cache=json.load(open('_indicator_sheets_cache.json'))
@@ -43,13 +45,17 @@ def s_R5(r): return None if r is None else clip(30+(r-0.7)/0.35*70)
 def s_R6(p): return None if p is None else (100.0 if p<=0 else clip(100-(p/0.5)*100))
 def s_A4(t): return None if t is None else (100.0 if t<=0 else clip(100-(t/0.18)*100))
 def s_M1(b,m):
+    """v2.1: negative branch extended over three segments -- see the panel
+    engine for the rationale. Positive branch unchanged."""
     if b is None or m is None or b<=0: return None
     rho=m/b
     if rho>=0:
-        e=72+rho/0.12*24 if rho<=0.12 else max(10.0,min(96.0,96-(rho-0.12)/0.88*86))
-    else:
-        e=max(0.0,min(72.0,72-(-rho)/0.60*52))
-    return e
+        return 72+rho/0.12*24 if rho<=0.12 else max(10.0,min(96.0,96-(rho-0.12)/0.88*86))
+    r=-rho
+    if r<=1.0: return 72-r/1.0*44
+    if r<=3.0: return 28-(r-1.0)/2.0*20
+    if r<=6.0: return  8-(r-3.0)/3.0*8
+    return 0.0
 W={'Fertility':0.34,'AgeStruct':0.22,'Renewal':0.28,'Migration':0.16}
 # weighted within-pillar arithmetic mean; A4 dropped from Age & Workforce.
 PIL={'Fertility':{'F1':0.48,'F2':0.29,'F3':0.23},
@@ -125,13 +131,15 @@ def score_year(iso,yr,reg,flat_lfpr,flat_immf):
        'A3':score_LFPR(flat_lfpr),
        'R1':s_R1(nc5),'R2':s_R2(du20),'R3':s_R3(lfg),
        'R4':s_R4(statn),'R5':s_R5(cohort(iso,yr)),'R6':s_R6(mp),
-       'M1':s_M1(f.get('CBR'),nm5),'M2':score_Immigrant_Stock(flat_immf,reg)}
+       'M1':s_M1(f.get('CBR'),nm5),
+       'M2':score_Immigrant_Stock_gated(flat_immf,reg,
+              (nm5/f['CBR']) if (nm5 is not None and f.get('CBR')) else None)}
     pil={}
     for p,weights in PIL.items():
         pairs=[(S[x],weights[x]) for x in weights if S[x] is not None]
         if not pairs: return None,None
         pil[p]=sum(v*w for v,w in pairs)/sum(w for _,w in pairs)
-    return sum(W[p]*pil[p] for p in W),pil   # weighted arithmetic mean across pillars
+    return DS.composite(pil,W),pil   # weighted geometric mean across pillars
 
 FCS={'low':json.load(open('_wpp_fc_low.json')),
      'med':json.load(open('_wpp_fc_med.json')),

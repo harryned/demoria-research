@@ -1,7 +1,25 @@
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: interest-cohort=()
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
 
 /dhi/*
   Cache-Control: public, max-age=300, s-maxage=600
+
+/country/*
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/og/*
+  Cache-Control: public, max-age=604800, immutable
+
+/brand/*
+  Cache-Control: public, max-age=604800, immutable
+
+/*.png
+  Cache-Control: public, max-age=604800
+
+/*.svg
+  Cache-Control: public, max-age=604800

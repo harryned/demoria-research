@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Population Clock &mdash; live births and deaths | Demoria Research</title>
+<meta name="description" content="A live world and continental vital-events clock. Births, deaths and population ticking in real time, summed from the Demographic Health Index's own 236 national series.">
+<meta property="og:title" content="The Population Clock &mdash; Demoria Research">
+<meta property="og:description" content="Live births, deaths and population for the world and every continent.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --page:#efe6d3; --card:#fffdf8; --ink:#0c1a33; --body:#33405a; --muted:#8a7f66;
+ --line:rgba(12,26,51,.13); --birth:#12796a; --death:#8f2f3e; --gold:#a9781e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--body);font-family:'Manrope',system-ui,sans-serif;
+     font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.bar{background:var(--card);border-bottom:1px solid var(--line);height:52px;display:flex;
+     align-items:center;gap:16px;padding:0 22px;position:sticky;top:0;z-index:9}
+.bar a{color:var(--ink);text-decoration:none;font-size:.68rem;font-weight:700;
+       letter-spacing:.14em;text-transform:uppercase}
+.bar .brand{font-family:'Newsreader',serif;font-size:1.02rem;font-weight:600;letter-spacing:0;
+            text-transform:none;margin-right:auto}
+.bar .live{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;
+           font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--birth)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--birth);animation:p 2s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+.wrap{max-width:1080px;margin:0 auto;padding:38px 22px 70px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;
+         text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+h1{font-family:'Newsreader',serif;font-size:clamp(2.1rem,5vw,3.2rem);font-weight:600;
+   color:var(--ink);line-height:1.08;letter-spacing:-.015em}
+h1 em{font-style:italic}
+.lead{font-size:1.04rem;color:var(--body);max-width:62ch;margin:14px 0 0}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;
+      padding:30px 30px 26px;margin:32px 0 18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
+.kl{font-family:'JetBrains Mono',monospace;font-size:.63rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted)}
+.big{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ink);
+     font-size:clamp(2.3rem,7.2vw,4.3rem);line-height:1.02;letter-spacing:-.02em;
+     font-variant-numeric:tabular-nums;margin-top:8px}
+.sub{font-size:.86rem;color:var(--muted);margin-top:9px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px 18px}
+.num{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.62rem;color:var(--ink);
+     font-variant-numeric:tabular-nums;line-height:1.1;margin-top:7px;letter-spacing:-.01em}
+.num.b{color:var(--birth)} .num.d{color:var(--death)}
+.cap{font-size:.76rem;color:var(--muted);margin-top:6px}
+h2{font-family:'Newsreader',serif;font-size:1.55rem;font-weight:600;color:var(--ink);
+   margin:44px 0 5px;letter-spacing:-.01em}
+.h2s{font-size:.9rem;color:var(--muted);margin-bottom:18px;max-width:64ch}
+.ct{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;
+    position:relative;overflow:hidden}
+.ct::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a)}
+.ct-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ct-n{font-family:'Newsreader',serif;font-size:1.3rem;font-weight:600;color:var(--ink)}
+.ct-c{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--muted);margin-left:auto}
+.ct-b{font-size:.83rem;color:var(--muted);margin:5px 0 14px;font-style:italic}
+.ct-pop{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.75rem;color:var(--ink);
+        font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.row{border-top:1px solid var(--line);padding-top:9px}
+.rl{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--muted)}
+.rv{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:1.02rem;color:var(--ink);
+    font-variant-numeric:tabular-nums;margin-top:3px}
+.rv.b{color:var(--birth)} .rv.d{color:var(--death)}
+.tempo{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+       font-size:.83rem;color:var(--body)}
+.tempo b{font-family:'JetBrains Mono',monospace;color:var(--a);font-weight:700}
+.band{margin:34px 0 6px;padding:22px 20px 20px;background:var(--card);
+      border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+.band-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.band-t{font-family:'Newsreader',serif;font-size:1.25rem;font-weight:600;color:var(--ink)}
+.band-k{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.12em;
+        text-transform:uppercase;color:var(--muted);margin-left:auto}
+.band-k i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 14px;vertical-align:-1px}
+.ab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-width:780px}
+.ab .c{text-align:center}
+.ab .pr{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:150px}
+.ab .trk{width:26px;height:100%;position:relative;border-radius:5px;background:rgba(12,26,51,.06);
+         overflow:hidden;border:1px solid rgba(12,26,51,.10)}
+.ab .trk i{position:absolute;left:0;right:0;bottom:0;height:0%}
+.ab .trk::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(to top,transparent,transparent calc(10% - 1px),
+   rgba(12,26,51,.19) calc(10% - 1px),rgba(12,26,51,.19) 10%)}
+.ab .nm{font-family:'Newsreader',serif;font-size:.98rem;font-weight:600;color:var(--ink);
+        margin-top:11px;line-height:1.25}
+.ab .st{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);
+        margin-top:5px;line-height:1.55}
+.ab .st b{color:var(--ink);font-weight:600}
+.peng{height:150px;display:flex;align-items:flex-end;justify-content:center}
+.peng svg{height:112px;width:auto}
+.never{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.72rem;letter-spacing:.12em;
+       text-transform:uppercase;color:#5b8db8}
+.bars{display:none}
+.bcol{flex:1;text-align:center}
+.btrack{position:relative;height:96px;border-radius:6px;background:rgba(12,26,51,.06);
+        overflow:hidden;border:1px solid rgba(12,26,51,.10)}
+.btrack i{position:absolute;left:0;right:0;bottom:0;height:0%}
+/* ten divisions -- one per event, so the bar is explicitly countable */
+.btrack::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(to top,transparent,transparent calc(10% - 1px),
+   rgba(12,26,51,.20) calc(10% - 1px),rgba(12,26,51,.20) 10%)}
+.bcap{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.1em;
+      text-transform:uppercase;margin-top:7px}
+.bcap b{display:block;font-size:.68rem;letter-spacing:0;text-transform:none;margin-top:2px;
+        color:var(--muted);font-weight:400}
+.barnote{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.1em;
+         text-transform:uppercase;color:var(--muted);margin-top:12px}
+.share{height:5px;border-radius:3px;background:rgba(12,26,51,.09);margin-top:13px;overflow:hidden}
+.share i{display:block;height:100%;background:var(--a);border-radius:3px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:34px}
+.note h3{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.16em;
+         text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:9px}
+.note p{font-size:.87rem;color:var(--body);margin-bottom:11px}
+.note p:last-child{margin-bottom:0}
+.note a{color:var(--gold)}
+.foot{margin-top:30px;font-size:.78rem;color:var(--muted);text-align:center}
+@media(max-width:860px){.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .g2{grid-template-columns:1fr}.wrap{padding:26px 16px 54px}.hero{padding:22px 20px}}
+@media(max-width:520px){.g4,.g3{grid-template-columns:1fr}.rows{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+/* embedded as the Clock tab inside the index: the SPA supplies the chrome */
+body.embed .bar{display:none!important}
+body.embed .wrap{padding-top:24px!important}
+body.embed{background:transparent}
+</style>
+<script>(function(){
+ if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add('embedded');
+  var f=function(){document.body.classList.add('embed')};
+  if(document.body)f(); else document.addEventListener('DOMContentLoaded',f);}
+})();</script><script id="cf-analytics">(function(){var T='';if(!T)return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",JSON.stringify({token:T}));document.head.appendChild(s);})();</script>
+</head><body>
+<div class="bar"><span class="brand">Demoria Research</span>
+ <a href="/">Index</a><a href="/births/">Births tracker</a><a href="/methodology/">Methodology</a>
+ <span class="live"><span class="dot"></span>Live</span></div>
+<div class="wrap">
+ <div class="eyebrow">Demoria Research &middot; Tools</div>
+ <h1>The <em>Population Clock</em></h1>
+ <p class="lead">Births, deaths and population ticking in real time &mdash; for the world and
+  for every continent. Every figure is summed from the Demographic Health Index&rsquo;s own
+  236 national series, not taken from a single world aggregate.</p>
+
+ <div class="hero">
+  <div class="kl">World population &middot; live estimate</div>
+  <div class="big" id="wpop">&mdash;</div>
+  <div class="sub" id="wpopsub">&mdash;</div>
+ </div>
+
+ <div class="grid g2" style="margin-bottom:14px">
+  <div class="card"><div class="kl">Net change this year</div>
+   <div class="num b" id="wnet">&mdash;</div><div class="cap" id="wnetsub">&mdash;</div></div>
+  <div class="card"><div class="kl">Natural change &middot; per second</div>
+   <div class="num" id="wsec">&mdash;</div><div class="cap" id="wsecsub">&mdash;</div></div>
+ </div>
+
+ <div class="grid g4">
+  <div class="card"><div class="kl">Births today</div><div class="num b" id="bt">&mdash;</div>
+   <div class="cap" id="bts">&mdash;</div></div>
+  <div class="card"><div class="kl">Deaths today</div><div class="num d" id="dt">&mdash;</div>
+   <div class="cap" id="dts">&mdash;</div></div>
+  <div class="card"><div class="kl">Births this year</div><div class="num b" id="by">&mdash;</div>
+   <div class="cap" id="bys">&mdash;</div></div>
+  <div class="card"><div class="kl">Deaths this year</div><div class="num d" id="dy">&mdash;</div>
+   <div class="cap" id="dys">&mdash;</div></div>
+ </div>
+
+ <div class="grid g3" style="margin-top:14px">
+  <div class="card"><div class="kl">Crude birth rate</div><div class="num" id="rcbr">&mdash;</div>
+   <div class="cap">per 1,000 people &middot; 2025</div></div>
+  <div class="card"><div class="kl">Crude death rate</div><div class="num" id="rcdr">&mdash;</div>
+   <div class="cap">per 1,000 people &middot; 2025</div></div>
+  <div class="card"><div class="kl">Total fertility rate</div><div class="num" id="rtfr">&mdash;</div>
+   <div class="cap">births per woman &middot; weighted by women 15&ndash;49</div></div>
+ </div>
+
+ <h2>Every continent</h2>
+ <div class="h2s">The same clock, run separately for each continent. Ordered by annual births.
+  Europe is the one running backwards.</div>
+
+ <div class="band">
+  <div class="band-h"><span class="band-t">Seven continents, side by side</span>
+   <span class="band-k">one bar = 10 events &middot; each division = 1
+    <i style="background:var(--birth)"></i>births<i style="background:var(--death)"></i>deaths</span></div>
+  <div class="ab" id="band"></div>
+ </div>
+
+ <div class="grid g2" id="conts"></div>
+
+ <div class="note">
+  <h3>Method</h3>
+  <p>Population compounds from each region&rsquo;s mid-2025 stock at its own observed
+   2024&ndash;2025 growth rate, so migration is included where it matters &mdash; between
+   continents it does, for the world as a whole it nets to zero. Births and deaths take the
+   region&rsquo;s annual totals and prorate them by the elapsed fraction of the calendar day or
+   year. Continental fertility is averaged across countries weighted by women aged 15&ndash;49,
+   not by population, so a country&rsquo;s influence matches the size of its childbearing cohort.</p>
+  <h3>What this is not</h3>
+  <p>This is an illustrative extrapolation from annual figures, not a live registry. No one
+   counts births as they happen at global scale. Real vital events cluster by hour, by weekday
+   and by season, and the smooth tick here deliberately shows none of that &mdash; it shows the
+   annual rate, spread evenly.</p>
+  <h3>Source</h3>
+  <p>Demoria Research Demographic Health Index, 2025 vintage: 236 national and territorial
+   series on a UN World Population Prospects 2024 baseline, with national statistical office
+   overrides applied where an office publishes a materially different figure. Continental and
+   world totals are summed from those national series, so the overrides &mdash; Cuba&rsquo;s ONEI
+   rebasing, Japan&rsquo;s MHLW births, the Ukraine wartime series &mdash; flow through into the
+   totals shown here. See the <a href="/methodology/">methodology</a>, the
+   <a href="/births/">live births tracker</a>, or the <a href="/">index</a>.</p>
+ </div>
+ <div class="foot">Built 2026-09-07 &middot; Demoria Research</div>
+</div>
+<script>
+var D={"world":{"key":"World","name":"World","accent":"#a9781e","pop":8203332270,"g":0.007936357653901105,"births":127880218,"deaths":63122512,"cbr":15.588813641946993,"cdr":7.694740371646557,"tfr":2.111418062959117,"n":236,"blurb":"","short":"World","real":true,"bInt":0.24676961373337666,"dInt":0.4999318151343533},"conts":[{"key":"Asia","name":"Asia","accent":"#a9781e","pop":4816541988,"g":0.005725424552381897,"births":63136863,"deaths":34741615,"cbr":13.1083385460565,"cdr":7.2129787483542644,"tfr":1.7703641577468834,"n":51,"blurb":"Half the world&rsquo;s births &mdash; at a fertility rate already below replacement.","short":"Asia","real":true,"bInt":0.4998181807037198,"dInt":0.908332902773806,"shareB":49.371876266272864,"shareP":58.714456875218104},{"key":"Africa","name":"Africa","accent":"#b0672f","pop":1549558593,"g":0.02265730074714023,"births":46644936,"deaths":11702878,"cbr":30.102079528140823,"cdr":7.552394632166065,"tfr":3.9060601416300815,"n":58,"blurb":"More than a third of the world&rsquo;s births, from under a fifth of its people.","short":"Africa","real":true,"bInt":0.6765354335570318,"dInt":2.6965120887357794,"shareB":36.47548989946201,"shareP":18.88937985197569},{"key":"North America","name":"North America","accent":"#12796a","pop":613591414,"g":0.004915645764701937,"births":6704887,"deaths":4923276,"cbr":10.92728295575531,"cdr":8.02370419088035,"tfr":1.5309756827018135,"n":41,"blurb":"Below replacement from Canada to Panama, and falling fastest in the Caribbean.","short":"N. America","real":true,"bInt":4.706559857011759,"dInt":6.409746680868593,"shareB":5.243099444825782,"shareP":7.479782529886479},{"key":"Europe","name":"Europe","accent":"#8f2f3e","pop":740922085,"g":-0.0033519601062007576,"births":5705150,"deaths":8427659,"cbr":7.700067409922057,"cdr":11.374554991163476,"tfr":1.3237837482371966,"n":49,"blurb":"Deaths have outnumbered births every year since 2015.","short":"Europe","real":true,"bInt":5.531309781513194,"dInt":3.744450505175874,"shareB":4.461323329930514,"shareP":9.031964823728881},{"key":"South America","name":"South America","accent":"#2e9d5c","pop":436224347,"g":0.004251136271372635,"births":5035123,"deaths":3009256,"cbr":11.54250796551711,"cdr":6.898413673366104,"tfr":1.5087960769474353,"n":14,"blurb":"Fertility has more than halved since 1990 &mdash; the steepest fall of any continent.","short":"S. America","real":true,"bInt":6.267364670138147,"dInt":10.48662925321076,"shareB":3.9373744264339616,"shareP":5.317648153730094},{"key":"Oceania","name":"Oceania","accent":"#6b52c7","pop":46493843,"g":0.010543186945860983,"births":653259,"deaths":317828,"cbr":14.050441044419582,"cdr":6.835915886755156,"tfr":1.9567817891489092,"n":23,"blurb":"Still growing &mdash; but fertility here has slipped below replacement too.","short":"Oceania","real":true,"bInt":48.30695329111425,"dInt":99.28940181481808,"shareB":0.510836633074867,"shareP":0.5667677654607547},{"key":"Antarctica","name":"Antarctica","short":"Antarctica","accent":"#5b8db8","pop":1000,"g":0.0,"births":0,"deaths":0,"cbr":0.0,"cdr":0.0,"tfr":0.0,"n":0,"blurb":"No permanent population. Eleven people have ever been born here.","bInt":null,"dInt":null,"real":false,"shareB":0.0,"shareP":1.2190168179058777e-05}],"year":2025,"per":10,"built":"2026-09-07"};
+var YMS=365.2425*86400*1000, BASE=Date.UTC(2025,6,1);
+function nf(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function yearFrac(t){var y=t.getUTCFullYear(),a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1);
+ return {f:(t-a)/(b-a), ms:b-a};}
+function dayFrac(t){var a=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());
+ return (t-a)/86400000;}
+function live(r,t){
+ var yrs=(t-BASE)/YMS;
+ var pop=r.pop*Math.pow(1+r.g,yrs);
+ var yf=yearFrac(t), df=dayFrac(t);
+ return {pop:pop, by:r.births*yf.f, dy:r.deaths*yf.f,
+         bt:r.births/365.2425*df, dt:r.deaths/365.2425*df,
+         bps:r.births/31556952, dps:r.deaths/31556952,
+         net:(r.births-r.deaths)*yf.f, nps:(r.births-r.deaths)/31556952};
+}
+function gap(n){ // bare interval, e.g. "every 11.6 seconds"
+ if(!isFinite(n)||n===0) return '&mdash;';
+ var s=Math.abs(1/n);
+ if(s<90)   return 'every '+nf(s,1)+' seconds';
+ if(s<5400) return 'every '+nf(s/60,1)+' minutes';
+ return 'every '+nf(s/3600,1)+' hours';
+}
+function tempoPhrase(n,sing,plur){ // "2.0 births a second" | "a birth every 4.0 seconds"
+ if(!isFinite(n)||n<=0) return '&mdash;';
+ if(n>=1) return nf(n,1)+' '+plur+' a second';
+ return 'a '+sing+' '+gap(n);
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+var PENGUIN='<svg viewBox="0 0 64 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A penguin">'+
+ '<ellipse cx="14" cy="56" rx="6" ry="18" fill="#0c1a33" transform="rotate(-10 14 56)"/>'+
+ '<ellipse cx="50" cy="56" rx="6" ry="18" fill="#0c1a33" transform="rotate(10 50 56)"/>'+
+ '<path d="M20 84 q-8 6 -2 9 h12 z" fill="#e8912f"/><path d="M44 84 q8 6 2 9 h-12 z" fill="#e8912f"/>'+
+ '<ellipse cx="32" cy="58" rx="21" ry="31" fill="#0c1a33"/>'+
+ '<ellipse cx="32" cy="63" rx="13" ry="23" fill="#fffdf8"/>'+
+ '<circle cx="32" cy="24" r="17" fill="#0c1a33"/>'+
+ '<circle cx="25" cy="22" r="3.4" fill="#fffdf8"/><circle cx="39" cy="22" r="3.4" fill="#fffdf8"/>'+
+ '<circle cx="25.8" cy="22.6" r="1.6" fill="#0c1a33"/><circle cx="38.2" cy="22.6" r="1.6" fill="#0c1a33"/>'+
+ '<path d="M32 27 l-6 6 h12 z" fill="#e8912f"/></svg>';
+
+var band=document.getElementById('band'), bandEls=[];
+D.conts.forEach(function(r){
+ var c=document.createElement('div'); c.className='c';
+ if(!r.real){
+  c.innerHTML='<div class="peng">'+PENGUIN+'</div><div class="nm">'+r.short+'</div>'+
+   '<div class="st"><span class="never">Never</span><br>no one is born here</div>';
+ } else {
+  c.innerHTML='<div class="pr">'+
+   '<div class="trk"><i style="background:var(--birth)" data-b="'+r.key+'"></i></div>'+
+   '<div class="trk"><i style="background:var(--death)" data-d="'+r.key+'"></i></div></div>'+
+   '<div class="nm">'+r.short+'</div>'+
+   '<div class="st"><b>'+fmtGap(r.bInt*D.per)+'</b> a bar<br>'+
+   (r.shareB>=0.05? r.shareB.toFixed(1)+'% of births' : 'under 0.1%')+'</div>';
+ }
+ band.appendChild(c);
+ if(r.real) bandEls.push({r:r, b:c.querySelector('[data-b]'), d:c.querySelector('[data-d]')});
+});
+
+var W=D.world, host=document.getElementById('conts'), els=[];
+D.conts.forEach(function(r){
+ var d=document.createElement('div'); d.className='ct'; d.style.setProperty('--a',r.accent);
+ d.innerHTML='<div class="ct-h"><span class="ct-n">'+r.name+'</span>'+
+  '<span class="ct-c">'+r.n+' countries &middot; '+r.shareB.toFixed(0)+'% of world births</span></div>'+
+  '<div class="ct-b">'+r.blurb+'</div>'+
+  '<div class="kl">Population &middot; live</div><div class="ct-pop" data-k="pop">&mdash;</div>'+
+  '<div class="rows">'+
+   '<div class="row"><div class="rl">Births today</div><div class="rv b" data-k="bt">&mdash;</div></div>'+
+   '<div class="row"><div class="rl">Deaths today</div><div class="rv d" data-k="dt">&mdash;</div></div>'+
+   '<div class="row"><div class="rl">Natural change / yr</div><div class="rv" data-k="net">&mdash;</div></div>'+
+   '<div class="row"><div class="rl">Fertility &middot; TFR</div><div class="rv">'+r.tfr.toFixed(2)+'</div></div>'+
+  '</div>'+
+  '<div class="tempo" data-k="tempo">&mdash;</div>'+
+  '<div class="share"><i style="width:'+Math.max(2,r.shareB).toFixed(1)+'%"></i></div>';
+ host.appendChild(d);
+ els.push({r:r,el:d,q:{}});
+});
+els.forEach(function(o){o.el.querySelectorAll('[data-k]').forEach(function(n){o.q[n.dataset.k]=n;});});
+function barPct(intervalSec,ms){var span=intervalSec*1000*D.per; return (ms%span)/span*100;}
+
+function fmtGap(s){
+ if(s<90) return nf(s,1)+'s';
+ if(s<5400) return nf(s/60,1)+' min';
+ return nf(s/3600,1)+' hrs';
+}
+function paint(){
+ var t=new Date(), w=live(W,t), ms=t.getTime();
+ document.getElementById('wpop').textContent=nf(w.pop);
+ document.getElementById('wpopsub').innerHTML='Compounding from '+nf(W.pop)+
+  ' at mid-2025, growing '+(W.g*100).toFixed(2)+'% a year';
+ var net=w.net;
+ document.getElementById('wnet').textContent=(net>=0?'+':'&minus;')+nf(Math.abs(net));
+ document.getElementById('wnetsub').innerHTML='Births minus deaths, so far in '+t.getUTCFullYear();
+ document.getElementById('wsec').innerHTML=(w.nps>=0?'+':'&minus;')+nf(Math.abs(w.nps),2);
+ document.getElementById('wsecsub').innerHTML='people per second &middot; '+
+  nf(W.births-W.deaths)+' a year';
+ document.getElementById('bt').textContent=nf(w.bt);
+ document.getElementById('bts').innerHTML=nf(w.bps,1)+' per second';
+ document.getElementById('dt').textContent=nf(w.dt);
+ document.getElementById('dts').innerHTML=nf(w.dps,1)+' per second';
+ document.getElementById('by').textContent=nf(w.by);
+ document.getElementById('bys').innerHTML=nf(W.births)+' expected this year';
+ document.getElementById('dy').textContent=nf(w.dy);
+ document.getElementById('dys').innerHTML=nf(W.deaths)+' expected this year';
+ document.getElementById('rcbr').textContent=W.cbr.toFixed(1);
+ document.getElementById('rcdr').textContent=W.cdr.toFixed(1);
+ document.getElementById('rtfr').textContent=W.tfr.toFixed(2);
+
+ bandEls.forEach(function(o){
+  o.b.style.height=barPct(o.r.bInt,ms).toFixed(2)+'%';
+  o.d.style.height=barPct(o.r.dInt,ms).toFixed(2)+'%';
+ });
+ els.forEach(function(o){
+  var v=live(o.r,t), nat=o.r.births-o.r.deaths;
+  o.q.pop.textContent=nf(v.pop);
+  o.q.bt.textContent=nf(v.bt);
+  o.q.dt.textContent=nf(v.dt);
+  o.q.net.innerHTML=(nat>=0?'+':'&minus;')+nf(Math.abs(nat));
+  o.q.net.className='rv '+(nat>=0?'b':'d');
+  // one full bar = D.per events, so a faster-filling bar simply means more of them
+  o.q.tempo.innerHTML = !o.r.real
+   ? 'No births, no deaths, no residents. The clock has <b>nothing to count</b>.'
+   : (nat>=0
+    ? '<b>'+cap(tempoPhrase(o.r.births/31556952,'birth','births'))+'</b>, '+
+      tempoPhrase(o.r.deaths/31556952,'death','deaths')+'.'
+    : 'Losing a person <b>'+gap(Math.abs(nat)/31556952)+'</b> to natural change alone.');
+ });
+  requestAnimationFrame(paint);
+}
+paint();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});
+</script></body></html>

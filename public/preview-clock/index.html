@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Population Clock &mdash; five directions | Demoria Research</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#efe6d3;--card:#fffdf8;--ink:#0c1a33;--body:#33405a;--muted:#8a7f66;
+ --line:rgba(12,26,51,.13);--birth:#12796a;--death:#8f2f3e;--gold:#a9781e;--blue:#1a6b8a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--body);font-family:'Manrope',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.top{max-width:1080px;margin:0 auto;padding:40px 22px 6px}
+.top .ey{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.top h1{font-family:'Newsreader',serif;font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:600;color:var(--ink);margin:10px 0 8px;letter-spacing:-.015em}
+.top p{max-width:62ch;font-size:1rem}
+.opt{max-width:1080px;margin:0 auto;padding:34px 22px 0}
+.oh{display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:20px;margin-bottom:4px;flex-wrap:wrap}
+.on{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.72rem;letter-spacing:.14em;color:var(--gold)}
+.ot{font-family:'Newsreader',serif;font-size:1.42rem;font-weight:600;color:var(--ink)}
+.od{font-size:.86rem;color:var(--muted);margin-left:auto;max-width:46ch;text-align:right}
+.stage{margin:16px 0 0;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.kl{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.foot{max-width:1080px;margin:44px auto 60px;padding:0 22px;font-size:.82rem;color:var(--muted)}
+@media(max-width:760px){.od{text-align:left;margin-left:0;width:100%}}
+
+/* ---------- 01 ticker ---------- */
+.tk{background:#0c1a33;border-radius:12px;padding:20px 22px;color:#f4ecd3}
+.tk .wp{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(2rem,6vw,3.5rem);
+ letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#f4ecd3;line-height:1.05}
+.tk .wl{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:#e8b84b}
+.tk .rows{margin-top:16px;border-top:1px solid rgba(244,236,211,.16)}
+.tk .r{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;padding:9px 0;
+ border-bottom:1px solid rgba(244,236,211,.09);font-family:'JetBrains Mono',monospace;font-size:.84rem;font-variant-numeric:tabular-nums}
+.tk .r span:first-child{color:#f4ecd3;font-weight:600}
+.tk .r .up{color:#52c17a;text-align:right}.tk .r .dn{color:#e2707f;text-align:right}
+.tk .r .nu{text-align:right;color:rgba(244,236,211,.72)}
+.tk .hdr{color:rgba(244,236,211,.45);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid rgba(244,236,211,.16)}
+
+/* ---------- 02 split ---------- */
+.sp{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start}
+.sp .big{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(2.1rem,6vw,3.7rem);
+ color:var(--ink);letter-spacing:-.025em;font-variant-numeric:tabular-nums;line-height:1.02;margin-top:6px}
+.sp .sub{font-size:.86rem;color:var(--muted);margin-top:8px}
+.sp .pair{display:flex;gap:26px;margin-top:20px}
+.sp .pv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.sp .lst .li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;
+ padding:11px 0;border-bottom:1px solid var(--line)}
+.sp .lst .li:last-child{border-bottom:0}
+.sp .nm{font-weight:600;color:var(--ink);font-size:.95rem}
+.sp .mt{font-size:.72rem;color:var(--muted);margin-top:2px}
+.sp .vv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.02rem;text-align:right;font-variant-numeric:tabular-nums}
+.sp .bar{height:4px;border-radius:3px;background:rgba(12,26,51,.08);margin-top:7px;grid-column:1/-1}
+.sp .bar i{display:block;height:100%;border-radius:3px}
+@media(max-width:760px){.sp{grid-template-columns:1fr}}
+
+/* ---------- 03 cards (live) ---------- */
+.cd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cd .c{border:1px solid var(--line);border-radius:14px;padding:16px 17px;position:relative;overflow:hidden;background:var(--card)}
+.cd .c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a)}
+.cd .nm{font-family:'Newsreader',serif;font-size:1.18rem;font-weight:600;color:var(--ink)}
+.cd .pv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.45rem;color:var(--ink);
+ font-variant-numeric:tabular-nums;margin-top:7px}
+.cd .row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.cd .rv{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.96rem;font-variant-numeric:tabular-nums;margin-top:2px}
+@media(max-width:640px){.cd{grid-template-columns:1fr}}
+
+/* ---------- 04 race ---------- */
+.rc .lane{margin-bottom:15px}
+.rc .lh{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+.rc .ln{font-weight:700;color:var(--ink);font-size:.98rem}
+.rc .lv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.98rem;font-variant-numeric:tabular-nums}
+.rc .track{height:26px;border-radius:7px;background:rgba(12,26,51,.06);position:relative;overflow:hidden}
+.rc .fill{height:100%;border-radius:7px;transition:width .35s cubic-bezier(.4,0,.2,1);position:relative}
+.rc .cap{font-size:.75rem;color:var(--muted);margin-top:5px}
+.rc .neg .fill{background:repeating-linear-gradient(45deg,var(--death),var(--death) 7px,rgba(143,47,62,.62) 7px,rgba(143,47,62,.62) 14px)}
+
+/* ---------- 05 pulse ---------- */
+.pl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;text-align:center}
+.pl .p{border:1px solid var(--line);border-radius:14px;padding:18px 12px;background:var(--card)}
+.pl .ring{width:56px;height:56px;margin:4px auto 12px;border-radius:50%;position:relative}
+.pl .ring i{position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--a);
+ animation:ping var(--iv,2s) cubic-bezier(0,.2,.8,1) infinite}
+.pl .ring b{position:absolute;inset:34%;border-radius:50%;background:var(--a)}
+@keyframes ping{0%{transform:scale(.42);opacity:1}75%,100%{transform:scale(1);opacity:0}}
+.pl .nm{font-family:'Newsreader',serif;font-size:1.05rem;font-weight:600;color:var(--ink)}
+.pl .iv{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);margin-top:5px;line-height:1.4}
+.pl .ct{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.08rem;color:var(--ink);
+ margin-top:9px;font-variant-numeric:tabular-nums}
+.pl .lbl{font-family:'JetBrains Mono',monospace;font-size:.53rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+@media(max-width:860px){.pl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pl .ring i{animation:none;opacity:.5;transform:scale(1)}}
+</style></head><body>
+<div class="top">
+ <div class="ey">Demoria Research &middot; preview</div>
+ <h1>Population Clock &mdash; five directions</h1>
+ <p>The same data, the same tick, five ways of showing it. All five are live &mdash; watch them
+  for a few seconds before choosing. Option 03 is what is on the site now.</p>
+</div>
+<div class="opt"><div class="oh"><span class="on">01</span><span class="ot">Ticker</span><span class="od">Debt-clock heritage. Dense, dark, monospaced &mdash; reads as an instrument.</span></div><div class="stage"><div class="tk"><div class="wl">World population &middot; live</div><div class="wp"><span class="mono" data-w="pop">&mdash;</span></div><div class="rows"><div class="r hdr"><span>Region</span><span class="nu">Population</span><span class="nu">Natural / yr</span><span class="nu">Births / sec</span></div><div class="r"><span>Asia</span><span class="nu"><span class="mono" data-c="Asia" data-f="pop">&mdash;</span></span><span class="up"><span class="mono" data-c="Asia" data-f="netsign">&mdash;</span></span><span class="nu"><span class="mono" data-c="Asia" data-f="bps">&mdash;</span></span></div><div class="r"><span>Africa</span><span class="nu"><span class="mono" data-c="Africa" data-f="pop">&mdash;</span></span><span class="up"><span class="mono" data-c="Africa" data-f="netsign">&mdash;</span></span><span class="nu"><span class="mono" data-c="Africa" data-f="bps">&mdash;</span></span></div><div class="r"><span>Americas</span><span class="nu"><span class="mono" data-c="Americas" data-f="pop">&mdash;</span></span><span class="up"><span class="mono" data-c="Americas" data-f="netsign">&mdash;</span></span><span class="nu"><span class="mono" data-c="Americas" data-f="bps">&mdash;</span></span></div><div class="r"><span>Europe</span><span class="nu"><span class="mono" data-c="Europe" data-f="pop">&mdash;</span></span><span class="dn"><span class="mono" data-c="Europe" data-f="netsign">&mdash;</span></span><span class="nu"><span class="mono" data-c="Europe" data-f="bps">&mdash;</span></span></div><div class="r"><span>Oceania</span><span class="nu"><span class="mono" data-c="Oceania" data-f="pop">&mdash;</span></span><span class="up"><span class="mono" data-c="Oceania" data-f="netsign">&mdash;</span></span><span class="nu"><span class="mono" data-c="Oceania" data-f="bps">&mdash;</span></span></div></div></div></div></div><div class="opt"><div class="oh"><span class="on">02</span><span class="ot">Split</span><span class="od">Editorial. The world number dominates; continents are the supporting list.</span></div><div class="stage"><div class="sp"><div><div class="kl">World population</div><div class="big"><span class="mono" data-w="pop">&mdash;</span></div><div class="sub">Growing 0.79% a year &middot; <span class="mono" data-w="since">&mdash;</span> people added since you opened this page</div><div class="pair"><div><div class="kl">Births today</div><div class="pv" style="color:var(--birth)"><span class="mono" data-w="bt">&mdash;</span></div></div><div><div class="kl">Deaths today</div><div class="pv" style="color:var(--death)"><span class="mono" data-w="dt">&mdash;</span></div></div></div></div><div class="lst"><div class="kl" style="margin-bottom:8px">Natural change &middot; a year</div><div class="li"><div><div class="nm">Asia</div><div class="mt">49% of world births &middot; TFR 1.77</div></div><div class="vv" style="color:#a9781e"><span class="mono" data-c="Asia" data-f="netsign">&mdash;</span></div><div class="bar"><i style="width:49.4%;background:#a9781e"></i></div></div><div class="li"><div><div class="nm">Africa</div><div class="mt">36% of world births &middot; TFR 3.91</div></div><div class="vv" style="color:#b0672f"><span class="mono" data-c="Africa" data-f="netsign">&mdash;</span></div><div class="bar"><i style="width:36.5%;background:#b0672f"></i></div></div><div class="li"><div><div class="nm">Americas</div><div class="mt">9% of world births &middot; TFR 1.52</div></div><div class="vv" style="color:#12796a"><span class="mono" data-c="Americas" data-f="netsign">&mdash;</span></div><div class="bar"><i style="width:9.2%;background:#12796a"></i></div></div><div class="li"><div><div class="nm">Europe</div><div class="mt">4% of world births &middot; TFR 1.32</div></div><div class="vv" style="color:#8f2f3e"><span class="mono" data-c="Europe" data-f="netsign">&mdash;</span></div><div class="bar"><i style="width:4.5%;background:#8f2f3e"></i></div></div><div class="li"><div><div class="nm">Oceania</div><div class="mt">1% of world births &middot; TFR 1.96</div></div><div class="vv" style="color:#6b52c7"><span class="mono" data-c="Oceania" data-f="netsign">&mdash;</span></div><div class="bar"><i style="width:2.0%;background:#6b52c7"></i></div></div></div></div></div></div><div class="opt"><div class="oh"><span class="on">03</span><span class="ot">Cards &middot; live now</span><span class="od">Even weight to every continent. Calm, scannable, least dramatic.</span></div><div class="stage"><div class="kl">World population</div><div class="mono" style="font-weight:700;font-size:clamp(1.9rem,5.4vw,3rem);color:var(--ink);letter-spacing:-.02em;margin:6px 0 20px"><span class="mono" data-w="pop">&mdash;</span></div><div class="cd"><div class="c" style="--a:#a9781e"><div class="nm">Asia</div><div class="pv"><span class="mono" data-c="Asia" data-f="pop">&mdash;</span></div><div class="row"><div><div class="kl">Births today</div><div class="rv" style="color:var(--birth)"><span class="mono" data-c="Asia" data-f="bt">&mdash;</span></div></div><div><div class="kl">Deaths today</div><div class="rv" style="color:var(--death)"><span class="mono" data-c="Asia" data-f="dt">&mdash;</span></div></div></div></div><div class="c" style="--a:#b0672f"><div class="nm">Africa</div><div class="pv"><span class="mono" data-c="Africa" data-f="pop">&mdash;</span></div><div class="row"><div><div class="kl">Births today</div><div class="rv" style="color:var(--birth)"><span class="mono" data-c="Africa" data-f="bt">&mdash;</span></div></div><div><div class="kl">Deaths today</div><div class="rv" style="color:var(--death)"><span class="mono" data-c="Africa" data-f="dt">&mdash;</span></div></div></div></div><div class="c" style="--a:#12796a"><div class="nm">Americas</div><div class="pv"><span class="mono" data-c="Americas" data-f="pop">&mdash;</span></div><div class="row"><div><div class="kl">Births today</div><div class="rv" style="color:var(--birth)"><span class="mono" data-c="Americas" data-f="bt">&mdash;</span></div></div><div><div class="kl">Deaths today</div><div class="rv" style="color:var(--death)"><span class="mono" data-c="Americas" data-f="dt">&mdash;</span></div></div></div></div><div class="c" style="--a:#8f2f3e"><div class="nm">Europe</div><div class="pv"><span class="mono" data-c="Europe" data-f="pop">&mdash;</span></div><div class="row"><div><div class="kl">Births today</div><div class="rv" style="color:var(--birth)"><span class="mono" data-c="Europe" data-f="bt">&mdash;</span></div></div><div><div class="kl">Deaths today</div><div class="rv" style="color:var(--death)"><span class="mono" data-c="Europe" data-f="dt">&mdash;</span></div></div></div></div><div class="c" style="--a:#6b52c7"><div class="nm">Oceania</div><div class="pv"><span class="mono" data-c="Oceania" data-f="pop">&mdash;</span></div><div class="row"><div><div class="kl">Births today</div><div class="rv" style="color:var(--birth)"><span class="mono" data-c="Oceania" data-f="bt">&mdash;</span></div></div><div><div class="kl">Deaths today</div><div class="rv" style="color:var(--death)"><span class="mono" data-c="Oceania" data-f="dt">&mdash;</span></div></div></div></div></div></div></div><div class="opt"><div class="oh"><span class="on">04</span><span class="ot">Race</span><span class="od">Comparative. You see Africa against Europe instantly, without reading a number.</span></div><div class="stage"><div class="rc"><div class="kl" style="margin-bottom:14px">Births so far today &middot; bar length is share of the world&rsquo;s annual births</div><div class="lane"><div class="lh"><span class="ln">Asia</span><span class="lv" style="color:#a9781e"><span class="mono" data-c="Asia" data-f="bt">&mdash;</span> <span style="color:var(--muted);font-weight:400">births today</span></span></div><div class="track"><div class="fill" style="width:100.0%;background:#a9781e"></div></div><div class="cap">49.4% of world births &middot; <span class="mono" data-c="Asia" data-f="tempo">&mdash;</span></div></div><div class="lane"><div class="lh"><span class="ln">Africa</span><span class="lv" style="color:#b0672f"><span class="mono" data-c="Africa" data-f="bt">&mdash;</span> <span style="color:var(--muted);font-weight:400">births today</span></span></div><div class="track"><div class="fill" style="width:73.9%;background:#b0672f"></div></div><div class="cap">36.5% of world births &middot; <span class="mono" data-c="Africa" data-f="tempo">&mdash;</span></div></div><div class="lane"><div class="lh"><span class="ln">Americas</span><span class="lv" style="color:#12796a"><span class="mono" data-c="Americas" data-f="bt">&mdash;</span> <span style="color:var(--muted);font-weight:400">births today</span></span></div><div class="track"><div class="fill" style="width:18.6%;background:#12796a"></div></div><div class="cap">9.2% of world births &middot; <span class="mono" data-c="Americas" data-f="tempo">&mdash;</span></div></div><div class="lane neg"><div class="lh"><span class="ln">Europe</span><span class="lv" style="color:#8f2f3e"><span class="mono" data-c="Europe" data-f="bt">&mdash;</span> <span style="color:var(--muted);font-weight:400">births today</span></span></div><div class="track"><div class="fill" style="width:9.0%;background:#8f2f3e"></div></div><div class="cap">4.5% of world births &middot; <span class="mono" data-c="Europe" data-f="tempo">&mdash;</span></div></div><div class="lane"><div class="lh"><span class="ln">Oceania</span><span class="lv" style="color:#6b52c7"><span class="mono" data-c="Oceania" data-f="bt">&mdash;</span> <span style="color:var(--muted);font-weight:400">births today</span></span></div><div class="track"><div class="fill" style="width:1.0%;background:#6b52c7"></div></div><div class="cap">0.5% of world births &middot; <span class="mono" data-c="Oceania" data-f="tempo">&mdash;</span></div></div></div></div></div><div class="opt"><div class="oh"><span class="on">05</span><span class="ot">Pulse</span><span class="od">Visceral. Each ring is a birth; Europe barely blinks while Asia strobes.</span></div><div class="stage"><div class="kl" style="text-align:center;margin-bottom:16px">Each ring is one birth. Rings slower than six seconds are shown at six.</div><div class="pl"><div class="p" style="--a:#a9781e;--iv:0.50s"><div class="ring"><i></i><b></b></div><div class="nm">Asia</div><div class="iv"><span class="mono" data-c="Asia" data-f="gap">&mdash;</span></div><div class="ct"><span class="mono" data-c="Asia" data-f="bt">&mdash;</span></div><div class="lbl">births today</div></div><div class="p" style="--a:#b0672f;--iv:0.68s"><div class="ring"><i></i><b></b></div><div class="nm">Africa</div><div class="iv"><span class="mono" data-c="Africa" data-f="gap">&mdash;</span></div><div class="ct"><span class="mono" data-c="Africa" data-f="bt">&mdash;</span></div><div class="lbl">births today</div></div><div class="p" style="--a:#12796a;--iv:2.69s"><div class="ring"><i></i><b></b></div><div class="nm">Americas</div><div class="iv"><span class="mono" data-c="Americas" data-f="gap">&mdash;</span></div><div class="ct"><span class="mono" data-c="Americas" data-f="bt">&mdash;</span></div><div class="lbl">births today</div></div><div class="p" style="--a:#8f2f3e;--iv:5.53s"><div class="ring"><i></i><b></b></div><div class="nm">Europe</div><div class="iv"><span class="mono" data-c="Europe" data-f="gap">&mdash;</span></div><div class="ct"><span class="mono" data-c="Europe" data-f="bt">&mdash;</span></div><div class="lbl">births today</div></div><div class="p" style="--a:#6b52c7;--iv:6.00s"><div class="ring"><i></i><b></b></div><div class="nm">Oceania</div><div class="iv"><span class="mono" data-c="Oceania" data-f="gap">&mdash;</span></div><div class="ct"><span class="mono" data-c="Oceania" data-f="bt">&mdash;</span></div><div class="lbl">births today</div></div></div></div></div>
+<div class="foot">Every option runs off the DHI&rsquo;s own 236 national series, 2025 vintage.
+ Preview built 2026-09-06 &mdash; not linked from the site.</div>
+<script>
+var D={"world":{"key":"World","name":"World","accent":"#1a6b8a","pop":8203332270,"g":0.007936357653901105,"births":127880218,"deaths":63122512,"cbr":15.588813641946993,"cdr":7.694740371646557,"tfr":2.111418062959117,"n":236},"conts":[{"key":"Asia","name":"Asia","accent":"#a9781e","pop":4816541988,"g":0.005725424552381897,"births":63136863,"deaths":34741615,"cbr":13.1083385460565,"cdr":7.2129787483542644,"tfr":1.7703641577468834,"n":51,"shareB":49.371876266272864},{"key":"Africa","name":"Africa","accent":"#b0672f","pop":1549558593,"g":0.02265730074714023,"births":46644936,"deaths":11702878,"cbr":30.102079528140823,"cdr":7.552394632166065,"tfr":3.9060601416300815,"n":58,"shareB":36.47548989946201},{"key":"Americas","name":"Americas","accent":"#12796a","pop":1049815761,"g":0.004639418918393812,"births":11740010,"deaths":7932532,"cbr":11.182924124531219,"cdr":7.556118220633192,"tfr":1.5213359998865248,"n":55,"shareB":9.180473871259744},{"key":"Europe","name":"Europe","accent":"#8f2f3e","pop":740922085,"g":-0.0033519601062007576,"births":5705150,"deaths":8427659,"cbr":7.700067409922057,"cdr":11.374554991163476,"tfr":1.3237837482371966,"n":49,"shareB":4.461323329930514},{"key":"Oceania","name":"Oceania","accent":"#6b52c7","pop":46493843,"g":0.010543186945860983,"births":653259,"deaths":317828,"cbr":14.050441044419582,"cdr":6.835915886755156,"tfr":1.9567817891489092,"n":23,"shareB":0.510836633074867}],"year":2025,"built":"2026-09-06"}, YMS=365.2425*86400*1000, BASE=Date.UTC(2025,6,1), T0=Date.now();
+function nf(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function dayFrac(t){var a=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());return (t-a)/86400000;}
+function yearFrac(t){var y=t.getUTCFullYear(),a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1);return (t-a)/(b-a);}
+function live(r,t){
+ var pop=r.pop*Math.pow(1+r.g,(t-BASE)/YMS), df=dayFrac(t), yf=yearFrac(t);
+ return {pop:pop, bt:r.births/365.2425*df, dt:r.deaths/365.2425*df,
+         by:r.births*yf, dy:r.deaths*yf, bps:r.births/31556952, dps:r.deaths/31556952};
+}
+function gap(n){var s=Math.abs(1/n);
+ if(s<90) return 'every '+nf(s,1)+' seconds';
+ if(s<5400) return 'every '+nf(s/60,1)+' minutes';
+ return 'every '+nf(s/3600,1)+' hours';}
+var byC={}; D.conts.forEach(function(r){byC[r.key]=r;});
+var wNodes=[].slice.call(document.querySelectorAll('[data-w]'));
+var cNodes=[].slice.call(document.querySelectorAll('[data-c]'));
+function paint(){
+ var t=new Date(), w=live(D.world,t);
+ wNodes.forEach(function(n){
+  var f=n.dataset.w, v;
+  if(f==='pop') v=nf(w.pop);
+  else if(f==='bt') v=nf(w.bt);
+  else if(f==='dt') v=nf(w.dt);
+  else if(f==='since') v=nf(Math.max(0,(Date.now()-T0)/1000*(D.world.pop*Math.log(1+D.world.g)/31556952)));
+  n.textContent=v;
+ });
+ cNodes.forEach(function(n){
+  var r=byC[n.dataset.c]; if(!r) return;
+  var v=live(r,t), f=n.dataset.f, nat=r.births-r.deaths, out;
+  if(f==='pop') out=nf(v.pop);
+  else if(f==='bt') out=nf(v.bt);
+  else if(f==='dt') out=nf(v.dt);
+  else if(f==='bps') out=nf(v.bps,1);
+  else if(f==='netsign') out=(nat>=0?'+':'−')+nf(Math.abs(nat));
+  else if(f==='gap') out=(nat>=0?'a birth ':'a death ')+gap(nat>=0?v.bps:v.dps);
+  else if(f==='tempo') out=nat>=0
+    ? 'a birth '+gap(v.bps) : 'losing a person '+gap(Math.abs(nat)/31556952);
+  n.textContent=out;
+ });
+ requestAnimationFrame(paint);
+}
+paint();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});
+</script></body></html>

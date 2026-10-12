@@ -3,9 +3,11 @@ Fertility baseline = pure WPP; NSO overrides applied per country-year via the
 cascade; every country-year stamped WPP or NSO. Projection waypoints
 2035/2050/2075/2100 are added by the Stage-C extension.
 """
+import dhi_scoring as DS
 import json, csv, math
 from dhi_scoring import (clip, score_Years_Sub_21,
-    score_OADR, score_WRR, score_LFPR, score_Immigrant_Stock)
+    score_OADR, score_WRR, score_LFPR, score_Immigrant_Stock,
+    score_Immigrant_Stock_gated)
 
 cache=json.load(open('_indicator_sheets_cache.json'))      # structural, 1950-2100
 deriv=json.load(open('_v2_panel_derived.json'))            # dTFR_5y, NatChange_5y, ... 1965-2025
@@ -60,13 +62,25 @@ def s_R5(r): return None if r is None else clip(30+(r-0.7)/0.35*70)
 def s_R6(p): return None if p is None else (100.0 if p<=0 else clip(100-(p/0.5)*100))
 def s_A4(t): return None if t is None else (100.0 if t<=0 else clip(100-(t/0.18)*100))
 def s_M1(b,m):
+    """Net migration relative to births. rho = birth-cohorts gained/lost a year.
+
+    v2.1 (2026-08): the negative branch previously died at rho = -0.83, which
+    pinned 15 countries onto 0 and made Tonga (-0.91) indistinguishable from
+    wartime Ukraine (-7.55) -- a 9x spread collapsed to a single value. It is
+    now extended over three interpretable segments so severity is ranked:
+      rho = -1  one full birth cohort lost a year  (~5th percentile of 236)
+      rho = -3  three cohorts                      (~2nd percentile)
+      rho = -6  beyond everything except wartime Ukraine
+    The positive branch is unchanged."""
     if b is None or m is None or b<=0: return None
     rho=m/b
     if rho>=0:
-        e=72+rho/0.12*24 if rho<=0.12 else max(10.0,min(96.0,96-(rho-0.12)/0.88*86))
-    else:
-        e=max(0.0,min(72.0,72-(-rho)/0.60*52))
-    return e
+        return 72+rho/0.12*24 if rho<=0.12 else max(10.0,min(96.0,96-(rho-0.12)/0.88*86))
+    r=-rho
+    if r<=1.0: return 72-r/1.0*44          # 72 -> 28
+    if r<=3.0: return 28-(r-1.0)/2.0*20    # 28 ->  8
+    if r<=6.0: return  8-(r-3.0)/3.0*8     #  8 ->  0
+    return 0.0
 
 W={'Fertility':0.34,'AgeStruct':0.22,'Renewal':0.28,'Migration':0.16}
 # per-indicator weights within each pillar (weighted arithmetic mean).
@@ -213,14 +227,17 @@ for iso in ISOS:
         oadr=sov(iso,yr,'OADR')
         if oadr is None: oadr=c.get('OADR')
         oadr=(oadr/100) if oadr is not None else None   # cache OADR is per-100; score expects fraction
+        # rho drives both the M1 curve and the M2 outflow gate (see dhi_scoring)
+        nm5v=netmig5(iso,yr)
+        rho_m=(nm5v/births1000) if (nm5v is not None and births1000 and births1000>0) else None
         S={'F1':s_F1(nrr_eff),'F2':s_F2(dtfr5_eff(iso,yr)),
            'F3':score_Years_Sub_21(ysub_eff(iso,yr)),
            'A1':score_OADR(oadr),'A2':score_WRR(sov(iso,yr,'WRR') if sov(iso,yr,'WRR') is not None else c.get('WRR')),
            'A3':score_LFPR(carry(iso,yr,'LFPR')),
            'R1':s_R1(nc5),'R2':s_R2(dunder20_eff(iso,yr)),'R3':s_R3(lfgrowth5(iso,yr)),
            'R4':s_R4(statn.get(iso,{}).get(sy)),'R5':s_R5(cohort(iso,yr)),'R6':s_R6(mpace(iso,yr)),
-           'M1':s_M1(births1000,netmig5(iso,yr)),
-           'M2':score_Immigrant_Stock(immf,reg)}
+           'M1':s_M1(births1000,nm5v),
+           'M2':score_Immigrant_Stock_gated(immf,reg,rho_m)}
         # weighted arithmetic mean within each pillar
         pil={}; ok=True
         for p,weights in PIL.items():
@@ -229,8 +246,9 @@ for iso in ISOS:
             pil[p]=sum(v*w for v,w in pairs)/sum(w for _,w in pairs)
             if len(pairs)<len(weights): deg+=1
         if not ok: continue
-        # weighted ARITHMETIC mean across the four pillars
-        scores[sy]=round(sum(W[p]*pil[p] for p in W),2)
+        # weighted GEOMETRIC mean across the four pillars -- the method the
+        # published methodology has always described. See dhi_scoring.composite.
+        scores[sy]=round(DS.composite(pil,W),2)
         pillars[sy]={k2:round(v,1) for k2,v in pil.items()}
         if yr==2025: panelS[iso]=dict(S)
     if scores:

@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Population Clock &mdash; seven continents | Demoria Research</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#efe6d3;--card:#fffdf8;--ink:#0c1a33;--body:#33405a;--muted:#8a7f66;
+ --line:rgba(12,26,51,.13);--birth:#12796a;--death:#b3283c;--gold:#a9781e;--blue:#1a6b8a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--body);font-family:'Manrope',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.top{max-width:1180px;margin:0 auto;padding:40px 22px 4px}
+.ey{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Newsreader',serif;font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:600;color:var(--ink);margin:10px 0 8px;letter-spacing:-.015em}
+.top p{max-width:66ch}
+.note{margin-top:14px;padding:11px 14px;border-left:3px solid var(--gold);background:rgba(169,120,30,.07);
+ border-radius:0 8px 8px 0;font-size:.86rem;max-width:70ch}
+.opt{max-width:1180px;margin:0 auto;padding:34px 22px 0}
+.oh{display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:20px;flex-wrap:wrap}
+.on{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.72rem;letter-spacing:.14em;color:var(--gold)}
+.ot{font-family:'Newsreader',serif;font-size:1.42rem;font-weight:600;color:var(--ink)}
+.od{font-size:.86rem;color:var(--muted);margin-left:auto;max-width:50ch;text-align:right}
+.stage{margin:16px 0 0;padding:24px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+.kl{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+
+/* shared bar chrome */
+.trk{position:relative;border-radius:5px;background:rgba(12,26,51,.06);overflow:hidden;
+ border:1px solid rgba(12,26,51,.10)}
+.trk i{position:absolute;left:0;right:0;bottom:0;height:0%}
+.trk::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:repeating-linear-gradient(to top,transparent,transparent calc(10% - 1px),
+  rgba(12,26,51,.19) calc(10% - 1px),rgba(12,26,51,.19) 10%)}
+.dead{opacity:.5}
+
+/* 01 seven abreast */
+.ab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-width:820px}
+.ab .c{text-align:center}
+.ab .pair{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:150px}
+.ab .trk{width:26px;height:100%}
+.ab .nm{font-family:'Newsreader',serif;font-size:.98rem;font-weight:600;color:var(--ink);margin-top:10px;line-height:1.25}
+.ab .st{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:5px;line-height:1.55}
+.ab .st b{color:var(--ink);font-weight:600}
+
+/* 02 one baseline */
+.bl{min-width:860px}
+.blrow{display:flex;align-items:flex-end;gap:0;height:190px;border-bottom:2px solid rgba(12,26,51,.24);padding:0 4px}
+.blg{display:flex;gap:5px;align-items:flex-end;height:100%;padding:0 13px;position:relative}
+.blg+.blg::before{content:"";position:absolute;left:0;top:14%;bottom:0;width:1px;background:rgba(12,26,51,.10)}
+.blg .trk{width:30px;height:100%}
+.bllab{display:flex;padding:0 4px;margin-top:9px}
+.bllab div{padding:0 13px;text-align:center;font-family:'Newsreader',serif;font-size:.95rem;
+ font-weight:600;color:var(--ink);line-height:1.25}
+.bllab small{display:block;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);
+ font-weight:400;margin-top:3px}
+
+/* 03 proportional */
+.pr{display:flex;gap:8px;align-items:flex-end;min-width:820px}
+.pr .c{text-align:center}
+.pr .pair{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:160px}
+.pr .trk{height:100%}
+.pr .nm{font-family:'Newsreader',serif;font-size:.9rem;font-weight:600;color:var(--ink);margin-top:9px;line-height:1.2}
+.pr .sh{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);margin-top:3px}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-family:'JetBrains Mono',monospace;
+ font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.foot{max-width:1180px;margin:44px auto 60px;padding:0 22px;font-size:.82rem;color:var(--muted)}
+@media(max-width:760px){.od{text-align:left;margin-left:0;width:100%}}
+</style></head><body>
+<div class="top">
+ <div class="ey">Demoria Research &middot; preview</div>
+ <h1>Seven continents, side by side</h1>
+ <p>The Americas split on the seven-continent model &mdash; South America is the fourteen mainland
+  territories, everything else in the Americas (Mexico, Central America, the Caribbean) is North
+  America. Antarctica is in, with honest numbers.</p>
+ <div class="note"><b>One consequence worth seeing first.</b> Splitting the Americas puts more
+  continents in the slow band. At ten births a bar: Asia 5.0s and Africa 6.8s still move, but
+  North America is 47s, Europe 55s, South America 63s and Oceania 8 minutes. Antarctica never
+  fills at all &mdash; there are no births to count. If you like one of these layouts, the fix is to
+  drop the count per bar, not the layout.</div>
+</div>
+<div class="opt"><div class="oh"><span class="on">01</span><span class="ot">Seven abreast</span><span class="od">Equal billing. Every continent gets the same width, so the bars carry all the comparison and Antarctica sits there as a permanent zero.</span></div><div class="stage"><div class="legend"><span><i style="background:#12796a"></i>Births</span><span><i style="background:#b3283c"></i>Deaths</span><span>one bar = 10 events &middot; each division = 1</span></div><div class="ab"><div class="c"><div class="pair"><div class="trk"><i style="background:#12796a" data-c="Asia" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Asia" data-k="d"></i></div></div><div class="nm">Asia</div><div class="st"><b>5.0s</b> a bar<br>49.4% of births</div></div><div class="c"><div class="pair"><div class="trk"><i style="background:#12796a" data-c="Africa" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Africa" data-k="d"></i></div></div><div class="nm">Africa</div><div class="st"><b>6.8s</b> a bar<br>36.5% of births</div></div><div class="c"><div class="pair"><div class="trk"><i style="background:#12796a" data-c="North America" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="North America" data-k="d"></i></div></div><div class="nm">N. America</div><div class="st"><b>47.1s</b> a bar<br>5.2% of births</div></div><div class="c"><div class="pair"><div class="trk"><i style="background:#12796a" data-c="Europe" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Europe" data-k="d"></i></div></div><div class="nm">Europe</div><div class="st"><b>55.3s</b> a bar<br>4.5% of births</div></div><div class="c"><div class="pair"><div class="trk"><i style="background:#12796a" data-c="South America" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="South America" data-k="d"></i></div></div><div class="nm">S. America</div><div class="st"><b>62.7s</b> a bar<br>3.9% of births</div></div><div class="c"><div class="pair"><div class="trk"><i style="background:#12796a" data-c="Oceania" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Oceania" data-k="d"></i></div></div><div class="nm">Oceania</div><div class="st"><b>8.1 min</b> a bar<br>0.5% of births</div></div><div class="c"><div class="pair"><div class="trk dead"><i style="background:#12796a" data-c="Antarctica" data-k="b"></i></div><div class="trk dead"><i style="background:#b3283c" data-c="Antarctica" data-k="d"></i></div></div><div class="nm">Antarctica</div><div class="st"><b>never</b> a bar<br>~0% of births</div></div></div></div></div><div class="opt"><div class="oh"><span class="on">02</span><span class="ot">One baseline</span><span class="od">All fourteen bars on a single continuous axis, paired and separated by hairlines. The most graphic of the three &mdash; it reads as one chart rather than seven cards.</span></div><div class="stage"><div class="legend"><span><i style="background:#12796a"></i>Births</span><span><i style="background:#b3283c"></i>Deaths</span><span>one bar = 10 events &middot; each division = 1</span></div><div class="bl"><div class="blrow"><div class="blg"><div class="trk"><i style="background:#12796a" data-c="Asia" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Asia" data-k="d"></i></div></div><div class="blg"><div class="trk"><i style="background:#12796a" data-c="Africa" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Africa" data-k="d"></i></div></div><div class="blg"><div class="trk"><i style="background:#12796a" data-c="North America" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="North America" data-k="d"></i></div></div><div class="blg"><div class="trk"><i style="background:#12796a" data-c="Europe" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Europe" data-k="d"></i></div></div><div class="blg"><div class="trk"><i style="background:#12796a" data-c="South America" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="South America" data-k="d"></i></div></div><div class="blg"><div class="trk"><i style="background:#12796a" data-c="Oceania" data-k="b"></i></div><div class="trk"><i style="background:#b3283c" data-c="Oceania" data-k="d"></i></div></div><div class="blg"><div class="trk dead"><i style="background:#12796a" data-c="Antarctica" data-k="b"></i></div><div class="trk dead"><i style="background:#b3283c" data-c="Antarctica" data-k="d"></i></div></div></div><div class="bllab"><div style="width:91px">Asia<small>5.0s</small></div><div style="width:91px">Africa<small>6.8s</small></div><div style="width:91px">N. America<small>47.1s</small></div><div style="width:91px">Europe<small>55.3s</small></div><div style="width:91px">S. America<small>62.7s</small></div><div style="width:91px">Oceania<small>8.1 min</small></div><div style="width:91px">Antarctica<small>never</small></div></div></div></div></div><div class="opt"><div class="oh"><span class="on">03</span><span class="ot">Proportional</span><span class="od">Column width scales with share of world births, so the layout itself carries the magnitude. Asia dominates the row; Antarctica is a sliver, which is the joke made visual.</span></div><div class="stage"><div class="legend"><span><i style="background:#12796a"></i>Births</span><span><i style="background:#b3283c"></i>Deaths</span><span>one bar = 10 events &middot; each division = 1</span></div><div class="pr"><div class="c" style="width:300px"><div class="pair"><div class="trk" style="width:146px"><i style="background:#12796a" data-c="Asia" data-k="b"></i></div><div class="trk" style="width:146px"><i style="background:#b3283c" data-c="Asia" data-k="d"></i></div></div><div class="nm">Asia</div><div class="sh">49.4% of births</div></div><div class="c" style="width:258px"><div class="pair"><div class="trk" style="width:125px"><i style="background:#12796a" data-c="Africa" data-k="b"></i></div><div class="trk" style="width:125px"><i style="background:#b3283c" data-c="Africa" data-k="d"></i></div></div><div class="nm">Africa</div><div class="sh">36.5% of births</div></div><div class="c" style="width:98px"><div class="pair"><div class="trk" style="width:45px"><i style="background:#12796a" data-c="North America" data-k="b"></i></div><div class="trk" style="width:45px"><i style="background:#b3283c" data-c="North America" data-k="d"></i></div></div><div class="nm">N. America</div><div class="sh">5.2% of births</div></div><div class="c" style="width:90px"><div class="pair"><div class="trk" style="width:41px"><i style="background:#12796a" data-c="Europe" data-k="b"></i></div><div class="trk" style="width:41px"><i style="background:#b3283c" data-c="Europe" data-k="d"></i></div></div><div class="nm">Europe</div><div class="sh">4.5% of births</div></div><div class="c" style="width:85px"><div class="pair"><div class="trk" style="width:38px"><i style="background:#12796a" data-c="South America" data-k="b"></i></div><div class="trk" style="width:38px"><i style="background:#b3283c" data-c="South America" data-k="d"></i></div></div><div class="nm">S. America</div><div class="sh">3.9% of births</div></div><div class="c" style="width:34px"><div class="pair"><div class="trk" style="width:13px"><i style="background:#12796a" data-c="Oceania" data-k="b"></i></div><div class="trk" style="width:13px"><i style="background:#b3283c" data-c="Oceania" data-k="d"></i></div></div><div class="nm">Oceania</div><div class="sh">0.5% of births</div></div><div class="c" style="width:34px"><div class="pair"><div class="trk dead" style="width:13px"><i style="background:#12796a" data-c="Antarctica" data-k="b"></i></div><div class="trk dead" style="width:13px"><i style="background:#b3283c" data-c="Antarctica" data-k="d"></i></div></div><div class="nm">Antarctica</div><div class="sh">no births</div></div></div></div></div>
+<div class="foot">Antarctica has no permanent population &mdash; roughly a thousand overwinter, four
+ thousand in summer, and eleven people have ever been born there. Its bars are empty because the
+ rate genuinely is zero. Everything else runs off the DHI&rsquo;s own 236 national series,
+ 2025 vintage. Preview built 2026-09-07.</div>
+<script>
+var D={"world":{"key":"World","name":"World","short":"World","accent":"#1a6b8a","pop":8203332270,"g":0.007936357653901105,"births":127880218,"deaths":63122512,"tfr":2.111418062959117,"n":236,"bInt":0.24676961373337666,"dInt":0.4999318151343533,"real":true},"conts":[{"key":"Asia","name":"Asia","short":"Asia","accent":"#a9781e","pop":4816541988,"g":0.005725424552381897,"births":63136863,"deaths":34741615,"tfr":1.7703641577468834,"n":51,"bInt":0.4998181807037198,"dInt":0.908332902773806,"real":true,"shareB":49.371876266272864},{"key":"Africa","name":"Africa","short":"Africa","accent":"#b0672f","pop":1549558593,"g":0.02265730074714023,"births":46644936,"deaths":11702878,"tfr":3.9060601416300815,"n":58,"bInt":0.6765354335570318,"dInt":2.6965120887357794,"real":true,"shareB":36.47548989946201},{"key":"North America","name":"North America","short":"N. America","accent":"#12796a","pop":613591414,"g":0.004915645764701937,"births":6704887,"deaths":4923276,"tfr":1.5309756827018135,"n":41,"bInt":4.706559857011759,"dInt":6.409746680868593,"real":true,"shareB":5.243099444825782},{"key":"Europe","name":"Europe","short":"Europe","accent":"#8f2f3e","pop":740922085,"g":-0.0033519601062007576,"births":5705150,"deaths":8427659,"tfr":1.3237837482371966,"n":49,"bInt":5.531309781513194,"dInt":3.744450505175874,"real":true,"shareB":4.461323329930514},{"key":"South America","name":"South America","short":"S. America","accent":"#2e9d5c","pop":436224347,"g":0.004251136271372635,"births":5035123,"deaths":3009256,"tfr":1.5087960769474353,"n":14,"bInt":6.267364670138147,"dInt":10.48662925321076,"real":true,"shareB":3.9373744264339616},{"key":"Oceania","name":"Oceania","short":"Oceania","accent":"#6b52c7","pop":46493843,"g":0.010543186945860983,"births":653259,"deaths":317828,"tfr":1.9567817891489092,"n":23,"bInt":48.30695329111425,"dInt":99.28940181481808,"real":true,"shareB":0.510836633074867},{"key":"Antarctica","name":"Antarctica","short":"Antarctica","accent":"#5b8db8","pop":1000,"g":0.0,"births":0,"deaths":0,"tfr":0.0,"n":0,"bInt":null,"dInt":null,"real":false,"shareB":0.0}],"year":2025,"per":10,"built":"2026-09-07"}, PER=D.per;
+var R={}; D.conts.forEach(function(r){R[r.key]=r;});
+var bars=[].slice.call(document.querySelectorAll('[data-k]'));
+function paint(){
+ var ms=Date.now();
+ bars.forEach(function(n){
+  var r=R[n.dataset.c]; if(!r) return;
+  var iv=(n.dataset.k==='b'? r.bInt : r.dInt);
+  if(!iv){ n.style.height='0%'; return; }        // Antarctica: nothing to count
+  var span=iv*1000*PER;
+  n.style.height=((ms%span)/span*100).toFixed(2)+'%';
+ });
+ requestAnimationFrame(paint);
+}
+paint();
+</script></body></html>

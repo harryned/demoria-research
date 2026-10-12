@@ -1,0 +1,218 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mobile Top Bar — 5 Options — Demoria Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#efe6d3;color:#0c1a33;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.18em;
+ text-transform:uppercase;color:#a9781e;margin-bottom:10px}
+h1{font-family:'Newsreader',Georgia,serif;font-weight:700;font-size:clamp(1.8rem,4vw,2.7rem);
+ line-height:1.05;letter-spacing:-.022em;margin-bottom:12px}
+.lede{font-size:.98rem;line-height:1.6;color:#33405a;max-width:66ch}
+.note{background:#fffdf8;border:1px solid rgba(12,26,51,.12);border-left:3px solid #a9781e;
+ border-radius:11px;padding:14px 17px;margin-top:18px;font-size:.86rem;line-height:1.55;color:#33405a}
+.note b{color:#0c1a33}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:26px;margin-top:34px}
+.opt{}
+.opt h2{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:1.3rem;
+ letter-spacing:-.014em;margin-bottom:5px}
+.opt .n{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#a9781e;font-weight:700;margin-right:8px}
+.opt p{font-size:.85rem;line-height:1.55;color:#33405a;margin-bottom:5px}
+.tradeoff{font-size:.79rem;line-height:1.5;color:#8a7f66;margin-bottom:13px}
+.tradeoff b{color:#8f2f3e}
+
+/* ---- phone frame ---- */
+.ph{width:330px;height:500px;margin:0 auto;background:#efe6d3;border:9px solid #0c1a33;
+ border-radius:26px;overflow:hidden;position:relative;box-shadow:0 8px 30px rgba(12,26,51,.18)}
+.ph .body{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column}
+.strip{background:#e9dfc8;color:#8a7f66;font-family:'JetBrains Mono',monospace;font-size:.42rem;
+ letter-spacing:.16em;text-align:center;padding:4px;flex:0 0 auto}
+.content{flex:1;padding:14px;overflow:hidden;background:#efe6d3}
+.content h3{font-family:'Newsreader',Georgia,serif;font-size:1.3rem;line-height:1.1;margin-bottom:7px}
+.content p{font-size:.72rem;color:#33405a;line-height:1.5}
+.sk{height:8px;background:rgba(12,26,51,.07);border-radius:4px;margin-top:9px}
+.sk.s{width:60%}
+
+/* shared bar bits */
+.bar{background:#fffdf8;border-bottom:1px solid rgba(12,26,51,.13);flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:8px;padding:9px 12px}
+.sig{width:22px;height:22px;flex:none}
+.wm{display:flex;flex-direction:column;line-height:1}
+.wm-d{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:.86rem;letter-spacing:-.015em}
+.wm-r{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.36rem;
+ letter-spacing:.2em;color:rgba(12,26,51,.5);margin-top:2px}
+.burger{margin-left:auto;width:34px;height:30px;border:1px solid rgba(12,26,51,.16);
+ border-radius:8px;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;background:#fffdf8}
+.burger i{display:block;width:15px;height:1.8px;background:#0c1a33;border-radius:2px}
+
+/* 1 sheet */
+.sheet{position:absolute;inset:0;background:rgba(12,26,51,.4);display:none;z-index:9}
+.sheet.on{display:block}
+.sheet .panel{position:absolute;left:0;right:0;top:0;background:#fffdf8;padding:12px;
+ border-radius:0 0 16px 16px}
+.sheet a{display:flex;align-items:center;gap:9px;padding:11px 10px;text-decoration:none;
+ color:#0c1a33;font-weight:700;font-size:.85rem;border-bottom:1px solid rgba(12,26,51,.08)}
+.sheet a:last-child{border-bottom:0}
+.sheet a i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+
+/* 2 bottom tabs */
+.btabs{position:absolute;left:0;right:0;bottom:0;background:#fffdf8;
+ border-top:1px solid rgba(12,26,51,.13);display:flex;padding:5px 2px 7px;z-index:5}
+.btabs a{flex:1;text-align:center;text-decoration:none;color:rgba(12,26,51,.55);
+ font-family:'JetBrains Mono',monospace;font-size:.42rem;letter-spacing:.06em}
+.btabs a.on{color:#a9781e}
+.btabs a b{display:block;font-size:.9rem;margin-bottom:2px;font-weight:400}
+
+/* 3 swipe strip */
+.swipe{display:flex;gap:6px;overflow-x:auto;padding:7px 10px 9px;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}
+.swipe a{flex:0 0 auto;text-decoration:none;font-size:.76rem;font-weight:700;color:#33405a;
+ border:1px solid rgba(12,26,51,.15);border-radius:999px;padding:6px 12px;background:#fffdf8;white-space:nowrap}
+.swipe a.on{background:#0c1a33;color:#fffdf8;border-color:#0c1a33}
+.fade{position:relative}
+.fade::after{content:'';position:absolute;right:0;top:0;bottom:0;width:26px;
+ background:linear-gradient(90deg,rgba(255,253,248,0),#fffdf8);pointer-events:none}
+
+/* 4 select */
+.selrow{display:flex;align-items:center;gap:8px;padding:8px 12px 11px}
+.sel{flex:1;appearance:none;background:#efe6d3;border:1px solid rgba(12,26,51,.16);
+ border-radius:9px;padding:9px 30px 9px 12px;font-family:'Manrope';font-weight:700;font-size:.82rem;
+ color:#0c1a33;background-image:linear-gradient(45deg,transparent 50%,#0c1a33 50%),linear-gradient(135deg,#0c1a33 50%,transparent 50%);
+ background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+/* 5 two-row icons */
+.icrow{display:flex;border-top:1px solid rgba(12,26,51,.08)}
+.icrow a{flex:1;text-align:center;text-decoration:none;padding:7px 2px 8px;
+ color:rgba(12,26,51,.5);font-family:'JetBrains Mono',monospace;font-size:.38rem;letter-spacing:.05em}
+.icrow a.on{color:#a9781e;box-shadow:inset 0 -2px 0 #a9781e}
+.icrow a b{display:block;font-size:.85rem;font-weight:400;margin-bottom:1px}
+</style></head><body>
+<div class="wrap">
+ <div class="eyebrow">Preview &middot; not linked from the site</div>
+ <h1>Five phone-friendly top bars</h1>
+ <p class="lede">The desktop bar carries <b>nine destinations</b> &mdash; Home, Births Tracker,
+ The World Map, Index &amp; Rankings, Insights, Findings, Compare, plus More. At 390px that strip
+ is 563px wide, so it becomes a sideways scroller with items hidden off-screen.</p>
+
+ <div class="note">
+  Each frame below is a real 330px-wide phone mock. <b>Options 1 and 4 are interactive</b> &mdash;
+  tap the burger or the dropdown. The measurement that matters: the desktop bar currently eats
+  <b>86px of vertical space</b> before any content, on a screen with 844px total.
+ </div>
+
+ <div class="grid">
+
+  <!-- 1 -->
+  <section class="opt">
+   <h2><span class="n">01</span>Burger &amp; Sheet</h2>
+   <p>Logo left, burger right. Everything lives in one sheet with the section colours as dots.</p>
+   <p class="tradeoff">Smallest bar of the five &mdash; <b>40px</b>. Trade-off: every destination
+   is two taps away and nothing is discoverable at rest.</p>
+   <div class="ph"><div class="body">
+    <div class="strip">DEMORIA RESEARCH &middot; DHI 2026</div>
+    <div class="bar"><div class="brand">
+      <svg class="sig" viewBox="40 44 520 366" fill="none"><g stroke="#0c1a33" stroke-width="14"><rect x="200" y="100" width="50" height="38"/><rect x="156" y="176" width="94" height="38"/><rect x="112" y="252" width="138" height="38"/><rect x="68" y="328" width="182" height="38"/><rect x="350" y="100" width="50" height="38"/><rect x="350" y="176" width="94" height="38"/><rect x="350" y="252" width="138" height="38"/><rect x="350" y="328" width="182" height="38"/><path d="M 250 100 A 50 50 0 0 1 350 100"/></g></svg>
+      <span class="wm"><span class="wm-d">Demoria</span><span class="wm-r">RESEARCH</span></span>
+      <button class="burger" onclick="document.getElementById('sh1').classList.toggle('on')"><i></i><i></i><i></i></button>
+    </div></div>
+    <div class="content"><h3>The World&rsquo;s Demographics</h3>
+     <p>A single 0&ndash;100 score for every country.</p><div class="sk"></div><div class="sk s"></div></div>
+    <div class="sheet" id="sh1" onclick="this.classList.remove('on')"><div class="panel">
+      <a style="--c:#a9781e"><i></i>Home</a><a style="--c:#12796a"><i></i>Births Tracker</a>
+      <a style="--c:#a9781e"><i></i>The World Map</a><a style="--c:#8f2f3e"><i></i>Index &amp; Rankings</a>
+      <a style="--c:#c8452b"><i></i>Insights</a><a style="--c:#b0672f"><i></i>Findings</a>
+      <a style="--c:#a82b57"><i></i>Compare</a></div></div>
+   </div></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="opt">
+   <h2><span class="n">02</span>Bottom Tab Bar</h2>
+   <p>Masthead stays minimal at the top; the five primary destinations move to a fixed bottom bar,
+   in thumb reach.</p>
+   <p class="tradeoff">Best reachability and always visible. Trade-off: <b>only five fit</b> &mdash;
+   Findings and Compare would move under More.</p>
+   <div class="ph"><div class="body">
+    <div class="strip">DEMORIA RESEARCH &middot; DHI 2026</div>
+    <div class="bar"><div class="brand">
+      <svg class="sig" viewBox="40 44 520 366" fill="none"><g stroke="#0c1a33" stroke-width="14"><rect x="200" y="100" width="50" height="38"/><rect x="156" y="176" width="94" height="38"/><rect x="112" y="252" width="138" height="38"/><rect x="68" y="328" width="182" height="38"/><rect x="350" y="100" width="50" height="38"/><rect x="350" y="176" width="94" height="38"/><rect x="350" y="252" width="138" height="38"/><rect x="350" y="328" width="182" height="38"/><path d="M 250 100 A 50 50 0 0 1 350 100"/></g></svg>
+      <span class="wm"><span class="wm-d">Demoria</span><span class="wm-r">RESEARCH</span></span></div></div>
+    <div class="content"><h3>The World&rsquo;s Demographics</h3>
+     <p>A single 0&ndash;100 score for every country.</p><div class="sk"></div><div class="sk s"></div></div>
+    <nav class="btabs"><a class="on"><b>&#9737;</b>Home</a><a><b>&#9829;</b>Births</a>
+     <a><b>&#9673;</b>Map</a><a><b>&#9776;</b>Index</a><a><b>&#9788;</b>More</a></nav>
+   </div></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="opt">
+   <h2><span class="n">03</span>Swipe Strip</h2>
+   <p>Closest to what ships today, but honest about it: one row, pills, a fade on the right edge
+   showing there is more.</p>
+   <p class="tradeoff">Cheapest change and keeps all nine. Trade-off: <b>off-screen items stay
+   easy to miss</b> &mdash; the fade helps, it does not solve it.</p>
+   <div class="ph"><div class="body">
+    <div class="strip">DEMORIA RESEARCH &middot; DHI 2026</div>
+    <div class="bar"><div class="brand">
+      <svg class="sig" viewBox="40 44 520 366" fill="none"><g stroke="#0c1a33" stroke-width="14"><rect x="200" y="100" width="50" height="38"/><rect x="156" y="176" width="94" height="38"/><rect x="112" y="252" width="138" height="38"/><rect x="68" y="328" width="182" height="38"/><rect x="350" y="100" width="50" height="38"/><rect x="350" y="176" width="94" height="38"/><rect x="350" y="252" width="138" height="38"/><rect x="350" y="328" width="182" height="38"/><path d="M 250 100 A 50 50 0 0 1 350 100"/></g></svg>
+      <span class="wm"><span class="wm-d">Demoria</span><span class="wm-r">RESEARCH</span></span></div>
+     <div class="fade"><div class="swipe"><a class="on">Home</a><a>Births Tracker</a><a>World Map</a>
+      <a>Index &amp; Rankings</a><a>Insights</a><a>Findings</a><a>Compare</a></div></div></div>
+    <div class="content"><h3>The World&rsquo;s Demographics</h3>
+     <p>A single 0&ndash;100 score for every country.</p><div class="sk"></div><div class="sk s"></div></div>
+   </div></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="opt">
+   <h2><span class="n">04</span>Section Selector</h2>
+   <p>The bar becomes a single control naming where you are. Tapping it opens the native picker,
+   which on a phone is a full-height list.</p>
+   <p class="tradeoff">Compact at <b>44px</b>, and the current section is always stated. Trade-off:
+   feels utilitarian and hides the section colours.</p>
+   <div class="ph"><div class="body">
+    <div class="strip">DEMORIA RESEARCH &middot; DHI 2026</div>
+    <div class="bar"><div class="brand">
+      <svg class="sig" viewBox="40 44 520 366" fill="none"><g stroke="#0c1a33" stroke-width="14"><rect x="200" y="100" width="50" height="38"/><rect x="156" y="176" width="94" height="38"/><rect x="112" y="252" width="138" height="38"/><rect x="68" y="328" width="182" height="38"/><rect x="350" y="100" width="50" height="38"/><rect x="350" y="176" width="94" height="38"/><rect x="350" y="252" width="138" height="38"/><rect x="350" y="328" width="182" height="38"/><path d="M 250 100 A 50 50 0 0 1 350 100"/></g></svg>
+      <span class="wm"><span class="wm-d">Demoria</span><span class="wm-r">RESEARCH</span></span></div>
+     <div class="selrow"><select class="sel"><option>Home</option><option>Births Tracker</option>
+      <option>The World Map</option><option>Index &amp; Rankings</option><option>Insights</option>
+      <option>Findings</option><option>Compare</option></select></div></div>
+    <div class="content"><h3>The World&rsquo;s Demographics</h3>
+     <p>A single 0&ndash;100 score for every country.</p><div class="sk"></div><div class="sk s"></div></div>
+   </div></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="opt">
+   <h2><span class="n">05</span>Icon Row</h2>
+   <p>Two tight rows: masthead, then seven icon tabs with micro-labels, all fitting without any
+   scrolling.</p>
+   <p class="tradeoff">Everything visible at once in <b>66px</b>. Trade-off: icons for abstract
+   sections are guessable at best &mdash; the labels do the real work.</p>
+   <div class="ph"><div class="body">
+    <div class="strip">DEMORIA RESEARCH &middot; DHI 2026</div>
+    <div class="bar"><div class="brand" style="padding-bottom:6px">
+      <svg class="sig" viewBox="40 44 520 366" fill="none"><g stroke="#0c1a33" stroke-width="14"><rect x="200" y="100" width="50" height="38"/><rect x="156" y="176" width="94" height="38"/><rect x="112" y="252" width="138" height="38"/><rect x="68" y="328" width="182" height="38"/><rect x="350" y="100" width="50" height="38"/><rect x="350" y="176" width="94" height="38"/><rect x="350" y="252" width="138" height="38"/><rect x="350" y="328" width="182" height="38"/><path d="M 250 100 A 50 50 0 0 1 350 100"/></g></svg>
+      <span class="wm"><span class="wm-d">Demoria</span><span class="wm-r">RESEARCH</span></span></div>
+     <nav class="icrow"><a class="on"><b>&#9737;</b>HOME</a><a><b>&#9829;</b>BIRTHS</a>
+      <a><b>&#9673;</b>MAP</a><a><b>&#9776;</b>INDEX</a><a><b>&#9788;</b>INSIGHT</a>
+      <a><b>&#9636;</b>FIND</a><a><b>&#8646;</b>VS</a></nav></div>
+    <div class="content"><h3>The World&rsquo;s Demographics</h3>
+     <p>A single 0&ndash;100 score for every country.</p><div class="sk"></div><div class="sk s"></div></div>
+   </div></div>
+  </section>
+
+ </div>
+
+ <div class="note" style="margin-top:40px;border-left-color:#12796a">
+  <b>Recommendation: 02 Bottom Tab Bar.</b> It frees the most vertical space on a screen where you
+  are already fighting for it, puts navigation in thumb reach, and keeps the current section visible
+  at all times. <b>03 Swipe Strip</b> is the low-risk choice if you would rather not move navigation
+  to the bottom &mdash; it is close to today's behaviour, just made legible.
+ </div>
+</div>
+</body></html>

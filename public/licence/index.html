@@ -51,6 +51,34 @@ th:first-child,td:first-child{text-align:left}
 .cta a.ghost{background:transparent;border:1px solid rgba(12,26,51,.4);color:var(--navy);box-shadow:none}
 .near a{color:rgba(12,26,51,.78);text-decoration:none;border-bottom:1px dotted rgba(12,26,51,.4)}
 .near a:hover{color:var(--goldd)}
+.hero{background:var(--fbg);color:var(--ftx);margin:-28px -26px 24px;padding:24px 26px 26px;position:relative}
+.hero h1{color:var(--ftx);margin:0;display:flex;align-items:center;gap:12px}
+.hero img{border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.backbtn{display:inline-flex;align-items:center;background:rgba(255,255,255,.18);
+ border:1px solid rgba(255,255,255,.4);color:var(--ftx);text-decoration:none;
+ border-radius:999px;padding:6px 13px;font-family:'JetBrains Mono',monospace;
+ font-size:.6rem;font-weight:700;letter-spacing:.08em;margin-bottom:12px;
+ transition:background .15s}
+.backbtn:hover{background:rgba(255,255,255,.3)}
+.hcrumb{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.78;margin-bottom:10px}
+.hcrumb a{color:inherit;text-decoration:none}
+.hsub{font-size:.8rem;opacity:.76;margin-top:7px}
+.htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:17px}
+.ht{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:11px;padding:11px 13px}
+.ht .k{font-family:'JetBrains Mono',monospace;font-size:.53rem;font-weight:600;letter-spacing:.11em;text-transform:uppercase;opacity:.8}
+.ht .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.55rem;line-height:1;margin-top:5px}
+.ht .s{font-size:.68rem;opacity:.78;margin-top:5px;line-height:1.3}
+/* the DHI score sits on its own plate so the index scale is never read as livery */
+.ht.dhi{background:#fffdf8;border-color:rgba(12,26,51,.16)}
+.ht.dhi .k,.ht.dhi .s{color:#8a7f66;opacity:1}
+.stripe{position:absolute;left:0;right:0;bottom:0;height:8px;display:flex}
+.stripe i{flex:1}
+.cstack{display:grid;gap:14px;margin:22px 0 8px}
+.cbox{background:rgba(12,26,51,.025);border:1px solid rgba(12,26,51,.12);border-radius:12px;padding:12px 13px 5px}
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ctitle{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0c1a33}
+.cnow{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.05rem}
+.cunit{font-size:.66rem;color:#8a7f66;margin:2px 0 6px}
 .cite{margin:30px 0 0;padding:16px 18px;background:rgba(12,26,51,.05);border:1px solid rgba(12,26,51,.1);border-radius:12px}.cite .ck{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut2);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}.cite .cv{font-size:.84rem;color:rgba(12,26,51,.85);line-height:1.55;font-family:'JetBrains Mono',monospace}.cite button{background:var(--navy);color:var(--cream);border:none;border-radius:6px;padding:5px 11px;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.08em;cursor:pointer}.cite button:hover{background:#1a2c52}.foot{margin-top:42px;padding-top:18px;border-top:1px solid rgba(12,26,51,.14);font-size:.8rem;color:var(--mut)}
 .foot a{color:rgba(12,26,51,.78)}
 </style>
@@ -61,7 +89,7 @@ th:first-child,td:first-child{text-align:left}
 <div class="wrap">
 <div class="crumb">Demoria Research · Data licence</div>
 <h1>Data licence</h1>
-<div class="sub">Version 1.0 · applies to the Demographic Health Index and the Birth &amp; Fertility Tracker · last NSO ingest: 10 June 2026</div>
+<div class="sub">Version 1.0 · applies to the Demographic Health Index and the Birth &amp; Fertility Tracker · last NSO ingest: 17 August 2026</div>
 <h2>Free with attribution</h2>
 <p style="margin-bottom:12px">DHI scores, rankings, projections, Demoria Research Estimations (DRE) and the assembled births dataset are free to reuse, quote, chart and republish for <b>journalism, academic research, education and other non-commercial purposes</b>, provided each use is attributed to <b>&ldquo;Demoria Research (demoriaresearch.com)&rdquo;</b> with a link where the medium allows.</p>
 <h2>Commercial use</h2>
@@ -69,5 +97,5 @@ th:first-child,td:first-child{text-align:left}
 <h2>Underlying sources</h2>
 <p style="margin-bottom:12px">Figures tagged <b>NSO</b> originate from the named national statistical office and remain subject to that office&rsquo;s terms. UN World Population Prospects 2024 inputs are &copy; United Nations, licensed CC BY 3.0 IGO. Demoria Research&rsquo;s scores, estimations and the assembled dataset are &copy; Demoria Research.</p>
 <h2>No warranty</h2>
-<p>Data is provided as-is; estimates are clearly tagged (DRE, UN WPP) and revised as official figures are published. Cite the access date.</p><div class="foot">Data: UN World Population Prospects 2024, national statistical offices, and Demoria Research estimations. See the <a href="/methodology/">methodology</a> (<a href="/methodology/DHI-Methodology-v2.0.pdf">PDF v2.0</a>), the <a href="/dhi/">interactive index</a> and the <a href="/births/">Birth &amp; Fertility Tracker</a> and the <a href="/charts/">charts</a>.<br>Free to reuse with attribution for journalism, research and education — see the <a href="/licence/">data licence</a>. Commercial licensing by enquiry. &copy; Demoria Research.</div>
+<p>Data is provided as-is; estimates are clearly tagged (DRE, UN WPP) and revised as official figures are published. Cite the access date.</p><div class="foot">Data: UN World Population Prospects 2024, national statistical offices, and Demoria Research estimations. See the <a href="/methodology/">methodology</a> (<a href="/methodology/DHI-Methodology-v2.0.pdf">PDF v2.0</a>), the <a href="/dhi/">interactive index</a> and the <a href="/births/">Birth &amp; Fertility Tracker</a> and the <a href="/charts/">charts</a>.<br>Free to reuse with attribution for journalism, research and education — see the <a href="/licence/">data licence</a>. Commercial licensing by enquiry.<br><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; &copy; Demoria Research.</div>
 </div></body></html>
