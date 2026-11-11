@@ -82,7 +82,10 @@ def births_txt(c):
 
 order=bd.get('subregion_order') or sorted({c['region'] for c in bd['countries']})
 byreg={}
-for c in bd['countries']: byreg.setdefault(c['region'],[]).append(c)
+MIN_POP_K=100   # thousands; same cutoff as MIN_POP_K in public/births/index.html
+for c in bd['countries']:
+    if c.get('pop') is not None and c['pop']<MIN_POP_K: continue   # under 100,000 people: off the tracker page
+    byreg.setdefault(c['region'],[]).append(c)
 parts=[]
 for reg in order:
     rows=sorted(byreg.get(reg,[]),key=lambda c:(c.get('tfr',{}).get('2025') or 99))
